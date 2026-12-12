@@ -547,6 +547,38 @@
       }
       .tcard { flex: none; max-width: none; }
     }
+
+    /* 대표 2인(신목영·황민우)은 모바일에서도 항상 2열 한 화면 */
+    .trainer-leaders {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .trainer-leaders .tcard {
+      flex: none;
+      max-width: none;
+      scroll-snap-align: none;
+    }
+    .trainer-leaders .tcard-body {
+      padding: 10px 10px 12px;
+      gap: 4px;
+    }
+    .trainer-leaders .tcard-name { font-size: 15px; }
+    .trainer-leaders .tcard-line { font-size: 11px; line-height: 1.45; }
+    .trainer-leaders .tchip { font-size: 10px; padding: 2px 6px; }
+    @media (min-width: 600px) {
+      .trainer-leaders { gap: 14px; margin-bottom: 18px; }
+      .trainer-leaders .tcard-body { padding: 12px 13px 15px; }
+    }
+    @media (min-width: 900px) {
+      .trainer-leaders { max-width: 540px; }
+    }
+    .trainer-note .tn-wide { display: none; }
+    @media (min-width: 900px) {
+      .trainer-note .tn-narrow { display: none; }
+      .trainer-note .tn-wide { display: inline; }
+    }
     .tcard-photo {
       position: relative;
       display: block;
@@ -1173,10 +1205,13 @@
         <span class="section-kicker">TEAM</span>
         <h2 class="section-title">내 몸을 맡길 트레이너를 직접 고르세요</h2>
         <p class="section-desc">산전·산후, 재활, 다이어트, 바디프로필까지. 자격과 경력을 갖춘 7명의 트레이너가 1:1로 함께합니다.</p>
-        <span class="trainer-note">← 옆으로 넘기고, 카드를 누르면 프로필을 크게 볼 수 있어요 →</span>
+        <span class="trainer-note">
+          <span class="tn-narrow">카드를 누르면 프로필을 크게 볼 수 있어요 · 아래 트레이너는 옆으로 넘겨 보세요 →</span>
+          <span class="tn-wide">카드를 누르면 프로필을 크게 볼 수 있어요</span>
+        </span>
       </div>
 
-      <div class="trainer-rail">
+      <div class="trainer-leaders">
         <article class="tcard">
           <button class="tcard-photo" type="button" data-lb="trainer-shin-mokyoung.jpg" data-cap="신목영 · 총괄 CEO 프로필" aria-label="신목영 총괄 CEO 프로필 크게 보기">
             <img src="trainer-shin-mokyoung.jpg" alt="신목영 총괄 CEO 프로필" />
@@ -1208,7 +1243,9 @@
             </div>
           </div>
         </article>
+      </div>
 
+      <div class="trainer-rail">
         <article class="tcard">
           <button class="tcard-photo" type="button" data-lb="trainer-kim-jisun.jpg" data-cap="김지선 · 총괄 점장 프로필" aria-label="김지선 총괄 점장 프로필 크게 보기">
             <img src="trainer-kim-jisun.jpg" alt="김지선 총괄 점장 프로필" />
