@@ -208,7 +208,7 @@
     border: 1px solid #b9dac8; padding: 2px 7px; border-radius: 999px;
   }
 
-  .a4-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(4px, 0.9vw, 6px); }
+  .a4-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(3px, 0.8vw, 5px); }
   .stat-box { background: rgba(255,255,255,0.8); border: 1px solid #dfd3bd; border-radius: 7px; padding: clamp(5px, 1.2vw, 8px) 2px; text-align: center; }
   .stat-label { font-size: clamp(6.8px, 1.55vw, 8.6px); color: #746958; font-weight: 600; display: block; }
   .stat-val { font-size: clamp(10px, 2.4vw, 13.5px); font-weight: 800; color: #1f1c17; display: block; margin-top: 1px; }
@@ -435,9 +435,12 @@
           <h2 class="panel-title">2. 인바디 숫자 &amp; 이달의 사진</h2>
           <span class="panel-hint">저장된 지난달과 자동 비교!</span>
         </div>
-        <div class="row-3">
-          <div class="field"><label for="weight">체중</label><div class="num-unit"><input id="weight" class="input" type="text" inputmode="decimal" placeholder="62.3"><span class="unit">kg</span></div></div>
+        <div class="row-2">
           <div class="field"><label for="muscle">골격근량</label><div class="num-unit"><input id="muscle" class="input" type="text" inputmode="decimal" placeholder="24.8"><span class="unit">kg</span></div></div>
+          <div class="field"><label for="weight">체중</label><div class="num-unit"><input id="weight" class="input" type="text" inputmode="decimal" placeholder="62.3"><span class="unit">kg</span></div></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="fatMass">체지방량</label><div class="num-unit"><input id="fatMass" class="input" type="text" inputmode="decimal" placeholder="16.9"><span class="unit">kg</span></div></div>
           <div class="field"><label for="fat">체지방률</label><div class="num-unit"><input id="fat" class="input" type="text" inputmode="decimal" placeholder="27.1"><span class="unit">%</span></div></div>
         </div>
         <div class="auto-diff-bar" id="autoDiffBar">
@@ -569,10 +572,11 @@
             <div class="a4-body">
               <div class="a4-badges" id="pvBadges"></div>
               <div class="a4-stats">
-                <div class="stat-box"><span class="stat-label">이번 달 출석</span><span class="stat-val" id="pvAtt">11회</span><span class="stat-diff" id="pvAttGoal">목표 12회</span></div>
+                <div class="stat-box"><span class="stat-label">출석</span><span class="stat-val" id="pvAtt">11회</span><span class="stat-diff" id="pvAttGoal">목표 12회</span></div>
                 <div class="stat-box"><span class="stat-label">골격근량</span><span class="stat-val" id="pvMuscle">24.8kg</span><span class="stat-diff" id="pvMuscleDiff">+0.4kg</span></div>
-                <div class="stat-box"><span class="stat-label">체지방률</span><span class="stat-val" id="pvFat">27.1%</span><span class="stat-diff" id="pvFatDiff">-0.8%</span></div>
                 <div class="stat-box"><span class="stat-label">체중</span><span class="stat-val" id="pvWeight">62.3kg</span><span class="stat-diff" id="pvWeightDiff">-0.6kg</span></div>
+                <div class="stat-box"><span class="stat-label">체지방량</span><span class="stat-val" id="pvFatMass">16.9kg</span><span class="stat-diff" id="pvFatMassDiff">-0.7kg</span></div>
+                <div class="stat-box"><span class="stat-label">체지방률</span><span class="stat-val" id="pvFat">27.1%</span><span class="stat-diff" id="pvFatDiff">-0.8%</span></div>
               </div>
               <div class="a4-sec" id="pvChartSec">
                 <h3 class="a4-sec-title">01. 월별 변화 추이 (체지방률 ↓ · 골격근량 ↑)</h3>
@@ -887,7 +891,7 @@
       photo: '',
       setScheme: '3세트 × 12회 (기본 균형)',
       att: 11, attGoal: 12,
-      weight: '', muscle: '', fat: '',
+      weight: '', muscle: '', fatMass: '', fat: '',
       progress: ['스쿼트 시 무릎 쏠림 감소', '코어 안정성·호흡 컨트롤 향상'],
       praise: [OPTIONS.praise[0]],
       goals: ['체지방률 1~2% 감량 구간 진입', '주 3회 운동 루틴 고정'],
@@ -976,6 +980,14 @@
     return isNaN(n) ? null : n;
   }
 
+  function resolveFatMass(rec) {
+    if (!rec) return null;
+    var explicit = parseNum(rec.fatMass);
+    if (explicit !== null) return explicit;
+    var w = parseNum(rec.weight), f = parseNum(rec.fat);
+    return (w !== null && f !== null) ? (w * f / 100) : null;
+  }
+
   function fmtDiff(cur, prev, unit) {
     if (cur === null || prev === null) return '';
     var d = cur - prev;
@@ -1031,6 +1043,7 @@
         attGoal: Number(map[k].attGoal) || 0,
         w: parseNum(map[k].weight),
         m: parseNum(map[k].muscle),
+        fm: resolveFatMass(map[k]),
         f: parseNum(map[k].fat)
       };
     });
@@ -1175,7 +1188,7 @@
     var firstRec = valid[0];
     var curYm = state.reportYm || '2027-01';
     var tbl = document.createElement('table'); tbl.className = 'all-months-tbl';
-    tbl.innerHTML = '<thead><tr><th>측정월</th><th>출석</th><th>체중</th><th>골격근</th><th>체지방률</th><th>첫 달 대비</th></tr></thead>';
+    tbl.innerHTML = '<thead><tr><th>월</th><th>출석</th><th>골격근</th><th>체중</th><th>체지방량</th><th>체지방률</th><th>첫달 대비</th></tr></thead>';
     var tb = document.createElement('tbody');
     valid.forEach(function (d, idx) {
       var tr = document.createElement('tr');
@@ -1184,14 +1197,16 @@
       var diffParts = [];
       if (idx > 0) {
         if (d.m !== null && firstRec.m !== null) diffParts.push('근' + fmtDiff(d.m, firstRec.m, ''));
-        if (d.f !== null && firstRec.f !== null) diffParts.push('지' + fmtDiff(d.f, firstRec.f, '%'));
+        if (d.fm !== null && firstRec.fm !== null) diffParts.push('지량' + fmtDiff(d.fm, firstRec.fm, ''));
+        else if (d.f !== null && firstRec.f !== null) diffParts.push('지' + fmtDiff(d.f, firstRec.f, '%'));
       }
       var diffTxt = idx === 0 ? '기준' : (diffParts.length ? diffParts.join(' · ') : '-');
       tr.innerHTML =
-        '<td>' + shortYmLabel(d.ym) + (d.ym === curYm ? ' (현재)' : '') + '</td>' +
+        '<td>' + shortYmLabel(d.ym) + (d.ym === curYm ? ' (현)' : '') + '</td>' +
         '<td>' + d.att + '회</td>' +
-        '<td>' + (d.w !== null ? d.w.toFixed(1) : '-') + '</td>' +
         '<td>' + (d.m !== null ? d.m.toFixed(1) : '-') + '</td>' +
+        '<td>' + (d.w !== null ? d.w.toFixed(1) : '-') + '</td>' +
+        '<td>' + (d.fm !== null ? d.fm.toFixed(1) : '-') + '</td>' +
         '<td>' + (d.f !== null ? d.f.toFixed(1) + '%' : '-') + '</td>' +
         '<td>' + diffTxt + '</td>';
       tb.appendChild(tr);
@@ -1293,6 +1308,7 @@
     updateAgeHint();
     document.getElementById('weight').value = state.weight || '';
     document.getElementById('muscle').value = state.muscle || '';
+    document.getElementById('fatMass').value = state.fatMass || '';
     document.getElementById('fat').value = state.fat || '';
     document.getElementById('attVal').textContent = (state.att || 0) + '회';
     document.getElementById('attGoalVal').textContent = (state.attGoal || 0) + '회';
@@ -1373,18 +1389,20 @@
     var dM = fmtDiff(curM, pM, 'kg');
     var dF = fmtDiff(curF, pF, '%');
 
-    var curFatMass = (curW !== null && curF !== null) ? (curW * curF / 100) : null;
-    var prevFatMass = (pW !== null && pF !== null) ? (pW * pF / 100) : null;
+    var curFatMass = resolveFatMass(state);
+    var prevFatMass = resolveFatMass(baseRec);
     var dFatMass = fmtDiff(curFatMass, prevFatMass, 'kg');
 
     document.getElementById('pvAtt').textContent = (state.att || 0) + '회';
     document.getElementById('pvAttGoal').textContent = '목표 ' + (state.attGoal || 0) + '회';
     document.getElementById('pvMuscle').textContent = curM !== null ? curM.toFixed(1) + 'kg' : '-';
     document.getElementById('pvMuscleDiff').textContent = dM ? (baseYmLabel + ' 대비 ' + dM) : '기준 기록';
-    document.getElementById('pvFat').textContent = curF !== null ? curF.toFixed(1) + '%' : '-';
-    document.getElementById('pvFatDiff').textContent = dF ? (baseYmLabel + ' 대비 ' + dF) : '기준 기록';
     document.getElementById('pvWeight').textContent = curW !== null ? curW.toFixed(1) + 'kg' : '-';
     document.getElementById('pvWeightDiff').textContent = dW ? (baseYmLabel + ' 대비 ' + dW) : '기준 기록';
+    document.getElementById('pvFatMass').textContent = curFatMass !== null ? curFatMass.toFixed(1) + 'kg' : '-';
+    document.getElementById('pvFatMassDiff').textContent = dFatMass ? (baseYmLabel + ' 대비 ' + dFatMass) : '기준 기록';
+    document.getElementById('pvFat').textContent = curF !== null ? curF.toFixed(1) + '%' : '-';
+    document.getElementById('pvFatDiff').textContent = dF ? (baseYmLabel + ' 대비 ' + dF) : '기준 기록';
 
     var bar = document.getElementById('autoDiffBar');
     var hint = document.getElementById('memberLinkHint');
@@ -1392,13 +1410,14 @@
     if (baseRec && cmp.baseYm) {
       hint.textContent = '총 ' + cmp.series.length + '개월 저장됨 · 비교 기준 선택 가능';
       var line = document.createElement('div');
-      line.textContent = '📊 ' + formatYmLabel(cmp.baseYm) + ' 대비: 체중 ' + (dW || '-') + ' · 골격근 ' + (dM || '-') + ' · 체지방률 ' + (dF || '-') + (dFatMass ? ' · 체지방량 ' + dFatMass : '');
+      line.textContent = '📊 ' + formatYmLabel(cmp.baseYm) + ' 대비: 골격근 ' + (dM || '-') + ' · 체중 ' + (dW || '-') + ' · 체지방량 ' + (dFatMass || '-') + ' · 체지방률 ' + (dF || '-');
       bar.appendChild(line);
       if (cmp.first && cmp.firstYm && cmp.firstYm !== cmp.baseYm) {
         var fLine = document.createElement('div');
         fLine.style.cssText = 'font-size:11.5px;color:#5c5448;margin-top:3px;';
-        fLine.textContent = '첫 측정(' + shortYmLabel(cmp.firstYm) + ') 대비: 체중 ' + (fmtDiff(curW, parseNum(cmp.first.weight), 'kg') || '-') +
-          ' · 골격근 ' + (fmtDiff(curM, parseNum(cmp.first.muscle), 'kg') || '-') +
+        fLine.textContent = '첫 측정(' + shortYmLabel(cmp.firstYm) + ') 대비: 골격근 ' + (fmtDiff(curM, parseNum(cmp.first.muscle), 'kg') || '-') +
+          ' · 체중 ' + (fmtDiff(curW, parseNum(cmp.first.weight), 'kg') || '-') +
+          ' · 체지방량 ' + (fmtDiff(curFatMass, resolveFatMass(cmp.first), 'kg') || '-') +
           ' · 체지방률 ' + (fmtDiff(curF, parseNum(cmp.first.fat), '%') || '-');
         bar.appendChild(fLine);
       }
@@ -1564,20 +1583,22 @@
 
       if (yms.length >= 2) {
         var firstRec = m.records[yms[0]];
+        var firstFm = resolveFatMass(firstRec);
         var mtbl = document.createElement('table'); mtbl.className = 'mem-tbl';
-        mtbl.innerHTML = '<thead><tr><th>월</th><th>출석</th><th>체중</th><th>근육</th><th>체지방</th><th>첫달 대비</th></tr></thead>';
+        mtbl.innerHTML = '<thead><tr><th>월</th><th>출석</th><th>근육</th><th>체중</th><th>체지방량</th><th>체지방률</th><th>첫달 대비</th></tr></thead>';
         var mtb = document.createElement('tbody');
         yms.forEach(function (ym, idx) {
           var r = m.records[ym];
-          var rw = parseNum(r.weight), rm = parseNum(r.muscle), rf = parseNum(r.fat);
+          var rw = parseNum(r.weight), rm = parseNum(r.muscle), rfm = resolveFatMass(r), rf = parseNum(r.fat);
           var df = idx === 0 ? '기준' : (
             (rm !== null && parseNum(firstRec.muscle) !== null ? '근' + fmtDiff(rm, parseNum(firstRec.muscle), '') : '') +
-            (rf !== null && parseNum(firstRec.fat) !== null ? ' 지' + fmtDiff(rf, parseNum(firstRec.fat), '%') : '')
+            (rfm !== null && firstFm !== null ? ' 지량' + fmtDiff(rfm, firstFm, '') : (rf !== null && parseNum(firstRec.fat) !== null ? ' 지' + fmtDiff(rf, parseNum(firstRec.fat), '%') : ''))
           ).trim() || '-';
           var tr = document.createElement('tr');
           tr.innerHTML = '<td>' + shortYmLabel(ym) + '</td><td>' + (r.att || 0) + '회</td><td>' +
-            (rw !== null ? rw.toFixed(1) : '-') + '</td><td>' +
             (rm !== null ? rm.toFixed(1) : '-') + '</td><td>' +
+            (rw !== null ? rw.toFixed(1) : '-') + '</td><td>' +
+            (rfm !== null ? rfm.toFixed(1) : '-') + '</td><td>' +
             (rf !== null ? rf.toFixed(1) + '%' : '-') + '</td><td>' + df + '</td>';
           mtb.appendChild(tr);
         });
@@ -1611,7 +1632,7 @@
         state = cloneVal(latest);
         state.memberName = m.name; state.reportYm = nextYm;
         if (!state.birthDate && m.birthDate) state.birthDate = m.birthDate;
-        state.weight = ''; state.muscle = ''; state.fat = '';
+        state.weight = ''; state.muscle = ''; state.fatMass = ''; state.fat = '';
         renderAllInputs(); renderPreview(); setMode('editor');
         showToast(formatYmLabel(nextYm) + ' 숫자만 입력하면 자동 비교됩니다!');
       });
@@ -1880,34 +1901,36 @@
         var pM = baseRec ? parseNum(baseRec.muscle) : null;
         var pF = baseRec ? parseNum(baseRec.fat) : null;
         var dW = fmtDiff(curW, pW, 'kg'), dM = fmtDiff(curM, pM, 'kg'), dF = fmtDiff(curF, pF, '%');
-        var curFM = (curW !== null && curF !== null) ? curW * curF / 100 : null;
-        var prevFM = (pW !== null && pF !== null) ? pW * pF / 100 : null;
+        var curFM = resolveFatMass(state);
+        var prevFM = resolveFatMass(baseRec);
+        var dFM = fmtDiff(curFM, prevFM, 'kg');
 
         // Badges
         var badges = [];
         if (pM !== null && curM !== null && curM > pM) badges.push('✓ 골격근량 상승 (' + dM + ')');
         if (pF !== null && curF !== null && curF < pF) badges.push('✓ 체지방률 감소 (' + dF + ')');
-        if (prevFM !== null && curFM !== null && curFM < prevFM) badges.push('✓ 체지방량 ' + fmtDiff(curFM, prevFM, 'kg'));
+        if (prevFM !== null && curFM !== null && curFM < prevFM) badges.push('✓ 체지방량 ' + dFM);
         if ((state.attGoal || 0) > 0 && (state.att || 0) / state.attGoal >= 0.9) badges.push('✓ 출석률 90%+ 달성');
         if (badges.length) {
           y = drawPills(ctx, badges, pad, y, innerW, '#e6f2ec', '#2c6a4a', 2) + 20;
         }
 
-        // 4 Stat boxes
-        var gap = 16, bw = (innerW - gap * 3) / 4, bh = 132;
+        // 5 Stat boxes
+        var gap = 12, bw = (innerW - gap * 4) / 5, bh = 132;
         var stats = [
-          ['이번 달 출석', (state.att || 0) + '회', '목표 ' + (state.attGoal || 0) + '회'],
+          ['출석', (state.att || 0) + '회', '목표 ' + (state.attGoal || 0) + '회'],
           ['골격근량', curM !== null ? curM.toFixed(1) + 'kg' : '-', dM ? (baseLbl + ' ' + dM) : '기준 기록'],
-          ['체지방률', curF !== null ? curF.toFixed(1) + '%' : '-', dF ? (baseLbl + ' ' + dF) : '기준 기록'],
-          ['체중', curW !== null ? curW.toFixed(1) + 'kg' : '-', dW ? (baseLbl + ' ' + dW) : '기준 기록']
+          ['체중', curW !== null ? curW.toFixed(1) + 'kg' : '-', dW ? (baseLbl + ' ' + dW) : '기준 기록'],
+          ['체지방량', curFM !== null ? curFM.toFixed(1) + 'kg' : '-', dFM ? (baseLbl + ' ' + dFM) : '기준 기록'],
+          ['체지방률', curF !== null ? curF.toFixed(1) + '%' : '-', dF ? (baseLbl + ' ' + dF) : '기준 기록']
         ];
         stats.forEach(function (st, idx) {
           var sx = pad + idx * (bw + gap);
           roundRect(ctx, sx, y, bw, bh, 14, 'rgba(255,255,255,0.86)', '#dfd3bd');
           ctx.textAlign = 'center';
-          ctx.fillStyle = '#746958'; ctx.font = '600 20px ' + FONT; ctx.fillText(st[0], sx + bw / 2, y + 38);
-          ctx.fillStyle = '#1f1c17'; ctx.font = '800 32px ' + FONT; ctx.fillText(st[1], sx + bw / 2, y + 80);
-          ctx.fillStyle = '#856838'; ctx.font = '700 19px ' + FONT; ctx.fillText(st[2], sx + bw / 2, y + 112);
+          ctx.fillStyle = '#746958'; ctx.font = '600 18px ' + FONT; ctx.fillText(st[0], sx + bw / 2, y + 38);
+          ctx.fillStyle = '#1f1c17'; ctx.font = '800 28px ' + FONT; ctx.fillText(st[1], sx + bw / 2, y + 80);
+          ctx.fillStyle = '#856838'; ctx.font = '700 17px ' + FONT; ctx.fillText(st[2], sx + bw / 2, y + 112);
         });
         ctx.textAlign = 'left'; y += bh + 26;
 
@@ -2169,7 +2192,7 @@
     return 'winter';
   }
 
-  ['memberName','reportYm','birthDate','weight','muscle','fat'].forEach(function (k) {
+  ['memberName','reportYm','birthDate','weight','muscle','fatMass','fat'].forEach(function (k) {
     document.getElementById(k).addEventListener('input', function (e) {
       state[k] = e.target.value;
       if (k === 'birthDate') updateAgeHint();
