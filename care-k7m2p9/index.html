@@ -418,6 +418,10 @@
           <div class="field"><label for="memberName">회원 성함</label><input id="memberName" class="input" type="text" placeholder="예: 김OO"></div>
           <div class="field"><label for="reportYm">발행 월 (자동 비교용)</label><input id="reportYm" class="input" type="month"></div>
         </div>
+        <div class="field" style="margin-top:10px;">
+          <label for="birthDate">생년월일 <span id="ageHint" class="panel-hint" style="margin-left:6px;">리포트에는 만 나이만 표시됩니다</span></label>
+          <input id="birthDate" class="input" type="date" max="2099-12-31">
+        </div>
         <span class="sub-label">담당 코치</span>
         <div class="chips" id="chipsCoach"></div>
         <div class="row-2" style="margin-top:12px;">
@@ -875,6 +879,7 @@
   function blankDraft(name, ym, coach) {
     return {
       memberName: name || '김OO',
+      birthDate: '',
       reportYm: ym || '2027-01',
       coach: coach || '황민우 대표',
       goalEvent: '',
@@ -938,6 +943,7 @@
     var key = MEMBER_PREFIX + memberIdFromName(name);
     var m = getMember(name) || { name: name, coach: draft.coach, records: {} };
     m.coach = draft.coach;
+    if (draft.birthDate) m.birthDate = draft.birthDate;
     m.records[ym] = cloneVal(draft);
     localStorage.setItem(key, JSON.stringify(m));
     return true;
@@ -1255,9 +1261,36 @@
     });
   }
 
+  function calcAge(birthDate) {
+    if (!birthDate || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return null;
+    var parts = birthDate.split('-');
+    var by = parseInt(parts[0], 10), bm = parseInt(parts[1], 10), bd = parseInt(parts[2], 10);
+    if (isNaN(by) || isNaN(bm) || isNaN(bd)) return null;
+    var now = new Date();
+    var ty = now.getFullYear(), tm = now.getMonth() + 1, td = now.getDate();
+    var age = ty - by;
+    if (tm < bm || (tm === bm && td < bd)) age--;
+    return (age >= 0 && age < 130) ? age : null;
+  }
+
+  function formatMemberDisplay(name, birthDate) {
+    var base = (name || '회원').trim() + ' 회원님';
+    var age = calcAge(birthDate);
+    return age !== null ? base + ' (만 ' + age + '세)' : base;
+  }
+
+  function updateAgeHint() {
+    var hint = document.getElementById('ageHint');
+    if (!hint) return;
+    var age = calcAge(state.birthDate);
+    hint.textContent = age !== null ? ('리포트 표시: 만 ' + age + '세') : '리포트에는 만 나이만 표시됩니다';
+  }
+
   function renderAllInputs() {
     document.getElementById('memberName').value = state.memberName || '';
     document.getElementById('reportYm').value = state.reportYm || '2027-01';
+    document.getElementById('birthDate').value = state.birthDate || '';
+    updateAgeHint();
     document.getElementById('weight').value = state.weight || '';
     document.getElementById('muscle').value = state.muscle || '';
     document.getElementById('fat').value = state.fat || '';
@@ -1319,9 +1352,10 @@
     var name = (state.memberName || '회원').trim();
     var monthLabel = formatYmLabel(state.reportYm || '2027-01');
     var coach = state.coach || '황민우 대표';
-    document.getElementById('pvMember1').textContent = name + ' 회원님';
-    document.getElementById('pvMember2').textContent = name + ' 회원님';
-    document.getElementById('pvMember3').textContent = name + ' 회원님';
+    var memberDisplay = formatMemberDisplay(name, state.birthDate);
+    document.getElementById('pvMember1').textContent = memberDisplay;
+    document.getElementById('pvMember2').textContent = memberDisplay;
+    document.getElementById('pvMember3').textContent = memberDisplay;
     document.getElementById('pvMonth1').textContent = monthLabel + '호';
     document.getElementById('pvMonth2').textContent = monthLabel + '호';
     document.getElementById('pvCoach1').textContent = coach;
@@ -1518,10 +1552,11 @@
       var card = document.createElement('div'); card.className = 'member-card';
       var top = document.createElement('div'); top.className = 'member-card-top';
       var left = document.createElement('div');
-      var h = document.createElement('h3'); h.className = 'member-card-name'; h.textContent = m.name + ' 회원님';
       var yms = Object.keys(m.records).sort();
       var latestYm = yms[yms.length - 1];
       var latest = m.records[latestYm];
+      var memberBirth = latest.birthDate || m.birthDate || '';
+      var h = document.createElement('h3'); h.className = 'member-card-name'; h.textContent = formatMemberDisplay(m.name, memberBirth);
       var meta = document.createElement('p'); meta.className = 'member-card-meta';
       meta.textContent = (m.coach || '') + ' · 저장 ' + yms.length + '개월 · 최근(' + latestYm + ') ' +
         (latest.muscle ? '근육 ' + latest.muscle + 'kg ' : '') + (latest.fat ? '체지방 ' + latest.fat + '%' : '');
@@ -1557,6 +1592,7 @@
         b.addEventListener('click', function () {
           state = cloneVal(m.records[ym]);
           state.memberName = m.name; state.reportYm = ym;
+          if (!state.birthDate && m.birthDate) state.birthDate = m.birthDate;
           renderAllInputs(); renderPreview(); setMode('editor');
           showToast(m.name + ' · ' + formatYmLabel(ym) + ' 불러왔어요!');
         });
@@ -1574,6 +1610,7 @@
       nextBtn.addEventListener('click', function () {
         state = cloneVal(latest);
         state.memberName = m.name; state.reportYm = nextYm;
+        if (!state.birthDate && m.birthDate) state.birthDate = m.birthDate;
         state.weight = ''; state.muscle = ''; state.fat = '';
         renderAllInputs(); renderPreview(); setMode('editor');
         showToast(formatYmLabel(nextYm) + ' 숫자만 입력하면 자동 비교됩니다!');
@@ -1824,7 +1861,7 @@
 
       ctx.textAlign = 'right';
       ctx.fillStyle = '#1f1c17'; ctx.font = '700 27px ' + FONT;
-      ctx.fillText(name + ' 회원님', W - pad, 148);
+      ctx.fillText(formatMemberDisplay(name, state.birthDate), W - pad, 148);
       ctx.fillStyle = '#5c5448'; ctx.font = '500 21px ' + FONT;
       ctx.fillText(pageNum === 3 ? coach : (monthLabel + '호 · ' + coach), W - pad, 180);
       ctx.textAlign = 'left';
@@ -2132,9 +2169,10 @@
     return 'winter';
   }
 
-  ['memberName','reportYm','weight','muscle','fat'].forEach(function (k) {
+  ['memberName','reportYm','birthDate','weight','muscle','fat'].forEach(function (k) {
     document.getElementById(k).addEventListener('input', function (e) {
       state[k] = e.target.value;
+      if (k === 'birthDate') updateAgeHint();
       if (k === 'reportYm') {
         state.tip = seasonalTipForYm(state.reportYm);
         renderChipGroup('chipsTip', OPTIONS.tip, 'tip', true, true);
@@ -2143,6 +2181,7 @@
     });
     document.getElementById(k).addEventListener('change', function (e) {
       state[k] = e.target.value;
+      if (k === 'birthDate') updateAgeHint();
       if (k === 'reportYm') {
         state.tip = seasonalTipForYm(state.reportYm);
         renderChipGroup('chipsTip', OPTIONS.tip, 'tip', true, true);
