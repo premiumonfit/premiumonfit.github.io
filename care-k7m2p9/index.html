@@ -371,7 +371,7 @@
     <span class="auth-kicker">PREMIUM ONFIT STAFF</span>
     <h1 class="auth-title">월간 케어 리포트</h1>
     <p class="auth-sub">센터 직원 전용 페이지입니다.<br>전달받은 접속 비밀번호를 입력해 주세요.</p>
-    <input type="password" class="auth-input" id="authInput" placeholder="비밀번호 입력" autocomplete="current-password" required>
+    <input type="password" class="auth-input" id="authInput" inputmode="numeric" placeholder="비밀번호 입력" autocomplete="current-password" required>
     <button type="submit" class="auth-btn" id="authSubmit">들어가기</button>
     <p class="auth-err" id="authErr" aria-live="polite"></p>
     <p class="auth-note">입력한 회원 기록은 외부 서버에 전송되지 않고<br>이 기기의 브라우저에만 저장됩니다.</p>
@@ -2205,8 +2205,8 @@
 </script>
 <script>
 (function () {
-  var SALT = 'a2a738dc942695332666968a99d5768d';
-  var EXPECTED_HASH = '9b47ce6803715e4f68c3f676a9f77b7589b1a6b49e08adce9945f66596fbfc91';
+  var SALT = '0ca7f21d165627e68f344d884af439ac';
+  var EXPECTED_HASH = '21e7912b0afdf38c34ea9503717ba72d2bc42466efa0f40f50c2ac7c027f3091';
   var SESSION_KEY = 'onfit_care_staff_unlocked_v1';
   var gate = document.getElementById('authGate');
   var form = document.getElementById('authForm');
