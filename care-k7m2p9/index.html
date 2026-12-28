@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>온핏 월간 케어 리포트</title>
+<style>
+  :root {
+    --bg: #f6f3ed;
+    --surface: #ffffff;
+    --surface-soft: #fbf9f5;
+    --ink: #221f1a;
+    --ink-sub: #5c5448;
+    --ink-muted: #847a6a;
+    --gold: #a38450;
+    --gold-deep: #856838;
+    --gold-soft: #f2ebe0;
+    --line: #e4dccd;
+    --chip-bg: #f4efe6;
+    --chip-active: #26221c;
+    --chip-active-text: #fbf8f3;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(34, 31, 26, 0.05);
+    --green: #2c6a4a;
+    --green-soft: #e6f2ec;
+    --red: #9b3c2c;
+    --red-soft: #f7eae7;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.45; -webkit-font-smoothing: antialiased;
+  }
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(246, 243, 237, 0.95); backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
+    padding: 12px 16px 10px;
+  }
+  .topbar-inner { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand-title { font-family: Hahmlet, Pretendard, serif; font-size: 18px; font-weight: 600; margin: 0; color: var(--ink); }
+  .brand-sub { font-size: 11.5px; color: var(--ink-muted); margin: 0; }
+  .btn-top {
+    appearance: none; border: 1px solid var(--gold); background: var(--gold-soft);
+    color: #5c4622; font-family: inherit; font-size: 12px; font-weight: 700;
+    padding: 7px 12px; border-radius: 999px; cursor: pointer; min-height: 36px; white-space: nowrap;
+  }
+  .btn-top:active { transform: scale(0.96); }
+
+  .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; background: #eae3d6; padding: 4px; border-radius: 12px; }
+  .mode-tab {
+    appearance: none; border: 0; background: transparent; color: var(--ink-sub);
+    font-family: inherit; font-size: 13px; font-weight: 700; min-height: 40px; border-radius: 9px; cursor: pointer;
+  }
+  .mode-tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 14px 16px 24px; }
+  .editor-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .panel-title { font-size: 15px; font-weight: 700; margin: 0; color: var(--ink); }
+  .panel-hint { font-size: 11.5px; color: var(--ink-muted); }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--ink-sub); }
+  .input {
+    width: 100%; appearance: none; border: 1px solid var(--line); background: var(--surface-soft);
+    color: var(--ink); font-family: inherit; font-size: 14.5px; font-weight: 500;
+    padding: 10px 11px; border-radius: 10px; min-height: 44px; outline: none;
+  }
+  .input:focus { border-color: var(--gold); background: #fff; }
+  .num-unit { position: relative; }
+  .num-unit .input { padding-right: 30px; text-align: center; font-variant-numeric: tabular-nums; }
+  .num-unit .unit { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font-size: 11.5px; color: var(--ink-muted); pointer-events: none; }
+
+  /* Auto diff indicator bar */
+  .auto-diff-bar {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: var(--gold-soft); border: 1px solid #dfd2b8;
+    font-size: 12.5px; color: #4c3b20; line-height: 1.5;
+  }
+  .auto-diff-bar strong { color: #2a2112; }
+
+  .sub-label { font-size: 12px; font-weight: 700; color: var(--ink-sub); margin: 13px 0 7px; display: block; }
+  .sub-label:first-child { margin-top: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    appearance: none; border: 1px solid var(--line); background: var(--chip-bg);
+    color: var(--ink-sub); font-family: inherit; font-size: 12.5px; font-weight: 600;
+    padding: 8px 11px; border-radius: 999px; cursor: pointer; min-height: 38px; text-align: left;
+  }
+  .chip:active { transform: scale(0.96); }
+  .chip.active { background: var(--chip-active); border-color: var(--chip-active); color: var(--chip-active-text); }
+  .chip.gold.active { background: var(--gold-deep); border-color: var(--gold-deep); color: #fff; }
+
+  .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+  .cat-tab {
+    appearance: none; border: 1px solid var(--line); background: var(--surface-soft);
+    color: var(--ink-sub); font-family: inherit; font-size: 13px; font-weight: 700;
+    padding: 8px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; min-height: 38px;
+  }
+  .cat-tab.active { background: var(--gold-deep); border-color: var(--gold-deep); color: #fff; }
+  .cat-pane { display: none; }
+  .cat-pane.active { display: block; }
+
+  .selected-count {
+    font-size: 12px; font-weight: 700; color: var(--gold-deep);
+    background: var(--gold-soft); padding: 3px 9px; border-radius: 999px;
+  }
+
+  /* Cardio accordion */
+  .cardio-card { border: 1px solid var(--line); background: var(--surface-soft); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+  .cardio-card:last-child { margin-bottom: 0; }
+  .cardio-card.enabled { border-color: var(--gold); background: #fffdf9; }
+  .cardio-head {
+    width: 100%; appearance: none; border: 0; background: transparent;
+    padding: 13px 14px; display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; font-family: inherit; text-align: left;
+  }
+  .cardio-name { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+  .cardio-status { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #ebe4d8; color: #665b4a; }
+  .cardio-card.enabled .cardio-status { background: #26221c; color: #faf6ee; }
+  .cardio-body { display: none; padding: 0 14px 14px; border-top: 1px dashed #e2d6c2; }
+  .cardio-card.enabled .cardio-body { display: block; }
+
+  .stepper { display: flex; align-items: center; border: 1px solid var(--line); background: var(--surface-soft); border-radius: 10px; overflow: hidden; min-height: 44px; }
+  .stepper button { appearance: none; border: 0; background: transparent; color: var(--ink); font-size: 18px; font-weight: 600; width: 42px; height: 44px; cursor: pointer; }
+  .stepper span { flex: 1; text-align: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* Members list */
+  .member-card {
+    border: 1px solid var(--line); background: var(--surface); border-radius: 13px;
+    padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow);
+  }
+  .member-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .member-card-name { font-size: 16px; font-weight: 800; color: var(--ink); margin: 0; }
+  .member-card-meta { font-size: 12px; color: var(--ink-muted); margin: 2px 0 0; }
+  .member-months { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .m-btn {
+    appearance: none; border: 1px solid #d7c7aa; background: var(--gold-soft);
+    color: #4f3d1f; font-family: inherit; font-size: 12px; font-weight: 700;
+    padding: 6px 11px; border-radius: 999px; cursor: pointer;
+  }
+  .m-btn.del { border-color: #e4c2bc; background: var(--red-soft); color: var(--red); }
+  .m-btn.next { border-color: #26221c; background: #26221c; color: #fff; }
+  .member-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .member-empty { text-align: center; color: var(--ink-muted); padding: 28px 16px; font-size: 14px; }
+
+  .confirm-inline {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 10px; padding: 8px 10px; border-radius: 9px; background: var(--red-soft);
+    font-size: 12.5px; color: var(--red); font-weight: 600;
+  }
+
+  /* Views */
+  .view-editor, .view-preview, .view-members { display: none; }
+  body.mode-editor .view-editor { display: block; }
+  body.mode-preview .view-preview { display: block; }
+  body.mode-members .view-members { display: block; }
+
+  @media (min-width: 900px) {
+    .editor-grid { grid-template-columns: 1fr 1fr; align-items: start; }
+    .panel.full { grid-column: 1 / -1; }
+  }
+
+  /* 3-Page Preview */
+  .preview-shell { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .sheet-note { font-size: 13px; color: var(--ink-sub); text-align: center; margin: 0; }
+  .kakao-box {
+    width: 100%; max-width: 540px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 13px; padding: 13px 15px; box-shadow: var(--shadow);
+  }
+  .kakao-box-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .kakao-box-head strong { font-size: 13px; color: var(--ink); }
+  .kakao-text { font-size: 12.5px; color: var(--ink-sub); margin: 0; white-space: pre-wrap; line-height: 1.5; }
+
+  .page-badge { font-size: 12px; font-weight: 700; color: var(--gold-deep); background: var(--gold-soft); border: 1px solid #d7c7aa; padding: 4px 12px; border-radius: 999px; margin-bottom: -10px; }
+  .sheet-frame { width: 100%; max-width: 540px; box-shadow: 0 12px 34px rgba(34,31,26,0.16); border-radius: 6px; overflow: hidden; background: #f5f1e8; }
+
+  .a4-sheet {
+    position: relative; width: 100%; aspect-ratio: 210 / 297;
+    background-color: #f6f2e8; background-image: url("bg.jpg"); background-size: cover; background-position: center;
+    color: #211e19; padding: 8% 8% 6.5%;
+    display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+  }
+  .a4-top { border-bottom: 1.5px solid #c9b998; padding-bottom: 7px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+  .a4-brand { font-family: Hahmlet, Pretendard, serif; font-size: clamp(13px, 3.5vw, 19px); font-weight: 700; color: #1f1c17; margin: 0; line-height: 1.15; }
+  .a4-brand-sub { font-size: clamp(8px, 1.85vw, 10px); color: #856838; font-weight: 600; margin: 2px 0 0; }
+  .a4-meta { text-align: right; font-size: clamp(8px, 1.85vw, 10px); color: #4f473b; line-height: 1.38; white-space: nowrap; }
+  .a4-meta strong { color: #1f1c17; font-size: clamp(9.5px, 2.2vw, 11.5px); }
+  .a4-body { flex: 1; display: flex; flex-direction: column; gap: clamp(5px, 1.4vw, 9px); min-height: 0; }
+
+  .a4-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+  .a4-win-badge {
+    font-size: clamp(7.2px, 1.6vw, 8.8px); font-weight: 700;
+    background: var(--green-soft); color: var(--green);
+    border: 1px solid #b9dac8; padding: 2px 7px; border-radius: 999px;
+  }
+
+  .a4-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(4px, 0.9vw, 6px); }
+  .stat-box { background: rgba(255,255,255,0.8); border: 1px solid #dfd3bd; border-radius: 7px; padding: clamp(5px, 1.2vw, 8px) 2px; text-align: center; }
+  .stat-label { font-size: clamp(6.8px, 1.55vw, 8.6px); color: #746958; font-weight: 600; display: block; }
+  .stat-val { font-size: clamp(10px, 2.4vw, 13.5px); font-weight: 800; color: #1f1c17; display: block; margin-top: 1px; }
+  .stat-diff { font-size: clamp(6.6px, 1.5vw, 8.2px); font-weight: 700; color: #856838; display: block; }
+
+  .a4-sec { background: rgba(255,255,255,0.75); border: 1px solid #e1d6c2; border-radius: 8px; padding: clamp(6px, 1.4vw, 9px) clamp(8px, 1.9vw, 12px); }
+  .a4-sec-title { font-size: clamp(8.2px, 1.9vw, 10.5px); font-weight: 800; color: #7c6031; margin: 0 0 4px; }
+  .a4-text { font-size: clamp(7.8px, 1.8vw, 9.8px); color: #2c2720; margin: 0; line-height: 1.45; }
+  .a4-pills { display: flex; flex-wrap: wrap; gap: 3px 4px; }
+  .a4-pill { font-size: clamp(7px, 1.6vw, 8.9px); font-weight: 600; color: #363026; background: #efe7d9; padding: 2px 6px; border-radius: 999px; line-height: 1.3; }
+  .a4-pill.warn { background: #f5e6e1; color: #7a3c2c; }
+
+  .chart-wrap { width: 100%; height: auto; display: block; }
+  .cmp-base-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .cmp-base-btn { appearance: none; border: 1px solid #d7cab4; background: #fffdf8; color: #5c5448; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .cmp-base-btn.active { background: #7c6031; border-color: #7c6031; color: #fff; }
+  .all-months-tbl { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 8.5px; }
+  .all-months-tbl th, .all-months-tbl td { border-bottom: 1px solid #e6dcc9; padding: 3px 2px; text-align: center; }
+  .all-months-tbl th { color: #7c6031; font-weight: 800; background: #f8f3e8; }
+  .all-months-tbl tr.is-cur td { background: #efe6d4; font-weight: 800; color: #1f1c17; }
+  .all-months-tbl tr.is-base td { background: #eef6f1; }
+  .mem-tbl { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11.5px; border-radius: 8px; overflow: hidden; }
+  .mem-tbl th, .mem-tbl td { border-bottom: 1px solid rgba(0,0,0,0.06); padding: 5px 4px; text-align: center; }
+  .mem-tbl th { background: rgba(124,96,49,0.08); color: #6e552b; font-weight: 700; font-size: 11px; }
+  .mem-tbl tr:last-child td { border-bottom: none; font-weight: 700; }
+
+  .a4-cardio-item { display: flex; flex-direction: column; gap: 2px; padding: 5px 7px; border-radius: 6px; background: rgba(242,235,224,0.68); border: 1px solid #dfd3bd; margin-bottom: 4px; }
+  .a4-cardio-item:last-child { margin-bottom: 0; }
+  .a4-cardio-item strong { font-size: clamp(7.8px, 1.8vw, 9.8px); color: #1f1c17; }
+  .a4-cardio-item span { font-size: clamp(7.2px, 1.65vw, 9px); color: #4e4538; }
+
+  .tracker-table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: clamp(7.4px, 1.7vw, 9.5px); }
+  .tracker-table th, .tracker-table td { border: 1px solid #dfd3bd; padding: clamp(5px, 1.15vw, 8px) 3px; text-align: center; background: rgba(255,255,255,0.62); }
+  .tracker-table th { background: #efe7d9; color: #5b4c35; font-weight: 700; }
+  .memo-lines { display: flex; flex-direction: column; gap: clamp(13px, 2.8vw, 19px); margin-top: 9px; }
+  .memo-line { border-bottom: 1px solid #d7cab4; width: 100%; height: 1px; }
+  .a4-footer { border-top: 1px solid #d5c8b0; margin-top: 5px; padding-top: 4px; display: flex; justify-content: space-between; align-items: center; font-size: clamp(6.8px, 1.55vw, 8.6px); color: #6b6152; gap: 6px; }
+
+  .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .bottom-inner { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn-main, .btn-sub { appearance: none; font-family: inherit; font-size: 13.5px; font-weight: 700; min-height: 46px; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-main { border: 0; background: #26221c; color: #fbf8f3; }
+  .btn-sub { border: 1px solid var(--gold); background: var(--gold-soft); color: #5c4622; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(16px);
+    background: #221f1a; color: #fff; font-size: 13px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 60; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @page { size: A4 portrait; margin: 0; }
+  .png-modal { position: fixed; inset: 0; z-index: 99999; background: rgba(20,18,15,0.68); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .png-modal.open { display: flex; }
+  .png-modal-card { width: 100%; max-width: 420px; max-height: 90vh; overflow: auto; background: #fffdf8; border-radius: 16px; padding: 18px; box-shadow: 0 18px 48px rgba(0,0,0,0.32); display: flex; flex-direction: column; gap: 12px; color: #1f1c17; }
+  .png-modal-title { font-size: 16px; font-weight: 800; margin: 0; }
+  .png-modal-desc { font-size: 13px; color: #5c5448; margin: 0; line-height: 1.45; }
+  .png-modal-img-wrap { border: 1px solid #e2d8c5; border-radius: 10px; overflow: hidden; background: #f6f2e8; }
+  .png-modal-img-wrap img { width: 100%; height: auto; display: block; -webkit-touch-callout: default; }
+  .png-modal-actions { display: flex; gap: 8px; }
+  .png-modal-actions a, .png-modal-actions button { flex: 1; text-align: center; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+  @media print {
+    html, body { margin: 0; padding: 0; background: #fff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .topbar, .view-editor, .view-members, .bottom-bar, .sheet-note, .page-badge, .kakao-box, .toast, .png-modal { display: none !important; }
+    .view-preview { display: block !important; }
+    .wrap { padding: 0 !important; max-width: none !important; }
+    .preview-shell { gap: 0 !important; display: block !important; }
+    .sheet-frame { max-width: none !important; width: 210mm !important; height: 297mm !important; box-shadow: none !important; border-radius: 0 !important; page-break-after: always; break-after: page; }
+    .sheet-frame:last-child { page-break-after: auto; break-after: auto; }
+    .a4-sheet { width: 210mm !important; height: 297mm !important; padding: 16mm 16mm 13mm !important; }
+    .a4-brand { font-size: 20pt !important; }
+    .a4-brand-sub { font-size: 9.5pt !important; }
+    .a4-meta { font-size: 9.5pt !important; }
+    .a4-meta strong { font-size: 11.5pt !important; }
+    .stat-label { font-size: 8.5pt !important; }
+    .stat-val { font-size: 13.5pt !important; }
+    .stat-diff { font-size: 8pt !important; }
+    .a4-sec-title { font-size: 10.2pt !important; }
+    .a4-text { font-size: 9.3pt !important; }
+    .a4-pill { font-size: 8.6pt !important; }
+    .a4-cardio-item strong { font-size: 9.5pt !important; }
+    .a4-cardio-item span { font-size: 8.8pt !important; }
+    .tracker-table { font-size: 9.2pt !important; }
+    .a4-footer { font-size: 8.2pt !important; }
+  }
+
+  /* Auth Gate */
+  body.auth-locked { overflow: hidden; height: 100vh; }
+  body.auth-locked > header,
+  body.auth-locked > main,
+  body.auth-locked > .toast,
+  body.auth-locked > .png-modal { display: none !important; }
+  .auth-gate {
+    position: fixed; inset: 0; z-index: 100000;
+    background: #f6f3ed;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .auth-gate.hidden { display: none !important; }
+  .auth-card {
+    width: 100%; max-width: 360px;
+    background: #ffffff;
+    border: 1px solid #e4dccd;
+    border-radius: 18px;
+    padding: 28px 22px 24px;
+    box-shadow: 0 12px 32px rgba(34, 31, 26, 0.08);
+    text-align: center;
+  }
+  .auth-kicker {
+    display: inline-block;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+    color: #856838; background: #f2ebe0;
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 12px;
+  }
+  .auth-title {
+    margin: 0 0 6px; font-size: 20px; font-weight: 800; color: #221f1a;
+    letter-spacing: -0.02em;
+  }
+  .auth-sub {
+    margin: 0 0 20px; font-size: 13px; color: #5c5448; line-height: 1.5;
+  }
+  .auth-input {
+    width: 100%; height: 48px; padding: 0 14px;
+    border: 1.5px solid #d8ceb9; border-radius: 12px;
+    font-size: 16px; text-align: center; letter-spacing: 0.04em;
+    background: #fbf9f5; color: #221f1a; outline: none;
+    margin-bottom: 10px;
+  }
+  .auth-input:focus { border-color: #a38450; background: #ffffff; }
+  .auth-btn {
+    width: 100%; height: 48px; border: none; border-radius: 12px;
+    background: #26221c; color: #fbf8f3;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .auth-btn:active { transform: scale(0.99); }
+  .auth-err {
+    min-height: 18px; margin: 10px 0 0;
+    font-size: 12.5px; font-weight: 600; color: #9b3c2c;
+  }
+  .auth-note {
+    margin: 14px 0 0; padding-top: 12px;
+    border-top: 1px solid #eee7da;
+    font-size: 11.5px; color: #847a6a; line-height: 1.5;
+  }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+  .btn-lock {
+    height: 36px; padding: 0 10px; border-radius: 10px;
+    border: 1px solid #d8ceb9; background: #fbf9f5; color: #5c5448;
+    font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .btn-lock:active { background: #f2ebe0; }
+
+</style>
+</head>
+<body class="mode-editor auth-locked">
+
+<div class="auth-gate" id="authGate" role="dialog" aria-modal="true" aria-label="직원 인증">
+  <form class="auth-card" id="authForm" autocomplete="off">
+    <span class="auth-kicker">PREMIUM ONFIT STAFF</span>
+    <h1 class="auth-title">월간 케어 리포트</h1>
+    <p class="auth-sub">센터 직원 전용 페이지입니다.<br>전달받은 접속 비밀번호를 입력해 주세요.</p>
+    <input type="password" class="auth-input" id="authInput" placeholder="비밀번호 입력" autocomplete="current-password" required>
+    <button type="submit" class="auth-btn" id="authSubmit">들어가기</button>
+    <p class="auth-err" id="authErr" aria-live="polite"></p>
+    <p class="auth-note">입력한 회원 기록은 외부 서버에 전송되지 않고<br>이 기기의 브라우저에만 저장됩니다.</p>
+  </form>
+</div>
+
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-row">
+      <div>
+        <h1 class="brand-title">프리미엄 온핏 · 월간 케어 북클릿</h1>
+        <p class="brand-sub">회원별 누적 저장 · 자동 비교 그래프 · A4 인쇄</p>
+      </div>
+      <div class="top-actions"><button type="button" class="btn-lock" id="btnLockApp" title="화면 잠금">잠금</button><button type="button" class="btn-top" id="btnSaveMember">이 달 저장</button></div>
+    </div>
+    <div class="mode-tabs" role="tablist">
+      <button type="button" class="mode-tab active" id="tabEditor">① 체크하기</button>
+      <button type="button" class="mode-tab" id="tabPreview">② 3장 미리보기</button>
+      <button type="button" class="mode-tab" id="tabMembers">③ 회원 기록</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- EDITOR -->
+  <section class="view-editor">
+    <div class="editor-grid">
+
+      <div class="panel full">
+        <div class="panel-head">
+          <h2 class="panel-title">⚡ 코치용 1초 프리셋</h2>
+          <span class="panel-hint">눌러서 기본 세팅 후 필요한 것만 조정하세요</span>
+        </div>
+        <div class="chips" id="chipsPreset"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">1. 회원 · 월간 정보</h2>
+          <span class="panel-hint" id="memberLinkHint">자동 비교 연결됨</span>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="memberName">회원 성함</label><input id="memberName" class="input" type="text" placeholder="예: 김OO"></div>
+          <div class="field"><label for="reportYm">발행 월 (자동 비교용)</label><input id="reportYm" class="input" type="month"></div>
+        </div>
+        <span class="sub-label">담당 코치</span>
+        <div class="chips" id="chipsCoach"></div>
+        <div class="row-2" style="margin-top:12px;">
+          <div class="field"><label>이번 달 출석</label><div class="stepper"><button type="button" id="attMinus">−</button><span id="attVal">11회</span><button type="button" id="attPlus">+</button></div></div>
+          <div class="field"><label>목표 출석</label><div class="stepper"><button type="button" id="attGoalMinus">−</button><span id="attGoalVal">12회</span><button type="button" id="attGoalPlus">+</button></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">2. 인바디 숫자 &amp; 이달의 사진</h2>
+          <span class="panel-hint">저장된 지난달과 자동 비교!</span>
+        </div>
+        <div class="row-3">
+          <div class="field"><label for="weight">체중</label><div class="num-unit"><input id="weight" class="input" type="text" inputmode="decimal" placeholder="62.3"><span class="unit">kg</span></div></div>
+          <div class="field"><label for="muscle">골격근량</label><div class="num-unit"><input id="muscle" class="input" type="text" inputmode="decimal" placeholder="24.8"><span class="unit">kg</span></div></div>
+          <div class="field"><label for="fat">체지방률</label><div class="num-unit"><input id="fat" class="input" type="text" inputmode="decimal" placeholder="27.1"><span class="unit">%</span></div></div>
+        </div>
+        <div class="auto-diff-bar" id="autoDiffBar">
+          지난달 기록이 있는 회원님은 변화량이 <strong>자동 계산</strong>됩니다.
+        </div>
+        <span class="sub-label" style="margin-top:14px;">이달의 눈바디 / 자세 사진 (선택 · 1장)</span>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label class="m-btn next" style="cursor:pointer;display:inline-flex;align-items:center;min-height:38px;">
+            사진 첨부하기
+            <input id="photoInput" type="file" accept="image/*" style="display:none;">
+          </label>
+          <button type="button" class="m-btn del" id="btnRemovePhoto" style="display:none;">사진 지우기</button>
+          <span class="panel-hint" id="photoHint">3페이지 리포트 · PNG에 자동 포함</span>
+        </div>
+        <img id="photoThumb" alt="첨부 사진 미리보기" style="display:none;margin-top:8px;max-height:140px;border-radius:10px;border:1px solid var(--line);object-fit:cover;">
+      </div>
+
+      <div class="panel full">
+        <div class="panel-head">
+          <h2 class="panel-title">3. 움직임 · 컨디션 변화 &amp; 코치 총평</h2>
+          <span class="panel-hint">1페이지 반영</span>
+        </div>
+        <span class="sub-label">좋아진 움직임 · 컨디션 (18종)</span>
+        <div class="chips" id="chipsProgress"></div>
+        <span class="sub-label">코치 총평 · 잘한 점 (12종 · 1~2개 추천)</span>
+        <div class="chips" id="chipsPraise"></div>
+        <span class="sub-label">다음 달 집중 목표 (1~3개)</span>
+        <div class="chips" id="chipsGoals"></div>
+      </div>
+
+      <div class="panel full">
+        <div class="panel-head">
+          <h2 class="panel-title">4. 권장 음식 처방 (44종)</h2>
+          <span class="selected-count" id="cntFood">0개 선택</span>
+        </div>
+        <span class="sub-label">단백질 (고기 · 생선 · 유제품 · 식물성)</span>
+        <div class="chips" id="chipsFoodProtein"></div>
+        <span class="sub-label">탄수화물 · 회복식 · 채소</span>
+        <div class="chips" id="chipsFoodCarb"></div>
+        <span class="sub-label">좋은 지방 · 간식</span>
+        <div class="chips" id="chipsFoodFat"></div>
+        <span class="sub-label">줄이면 좋은 음식</span>
+        <div class="chips" id="chipsFoodAvoid"></div>
+      </div>
+
+      <div class="panel full">
+        <div class="panel-head">
+          <h2 class="panel-title">5. 추천 근력운동 · 스트레칭 (72종)</h2>
+          <span class="selected-count" id="cntWorkout">0개 선택</span>
+        </div>
+        <div class="cat-tabs" id="woCatTabs">
+          <button type="button" class="cat-tab active" data-pane="paneMachine">센터 머신</button>
+          <button type="button" class="cat-tab" data-pane="paneFree">프리웨이트</button>
+          <button type="button" class="cat-tab" data-pane="paneCable">케이블 운동</button>
+          <button type="button" class="cat-tab" data-pane="paneCore">코어 · 스트레칭</button>
+        </div>
+        <div class="cat-pane active" id="paneMachine">
+          <span class="sub-label">하체 · 힙 머신</span><div class="chips" id="chipsMacLower"></div>
+          <span class="sub-label">등 머신</span><div class="chips" id="chipsMacBack"></div>
+          <span class="sub-label">가슴 · 어깨 머신</span><div class="chips" id="chipsMacUpper"></div>
+        </div>
+        <div class="cat-pane" id="paneFree">
+          <span class="sub-label">하체 · 둔근</span><div class="chips" id="chipsFreeLower"></div>
+          <span class="sub-label">가슴</span><div class="chips" id="chipsFreeChest"></div>
+          <span class="sub-label">등</span><div class="chips" id="chipsFreeBack"></div>
+          <span class="sub-label">어깨</span><div class="chips" id="chipsFreeShoulder"></div>
+          <span class="sub-label">팔 (이두 · 삼두)</span><div class="chips" id="chipsFreeArm"></div>
+        </div>
+        <div class="cat-pane" id="paneCable">
+          <span class="sub-label">등 · 후면</span><div class="chips" id="chipsCableBack"></div>
+          <span class="sub-label">가슴</span><div class="chips" id="chipsCableChest"></div>
+          <span class="sub-label">어깨</span><div class="chips" id="chipsCableShoulder"></div>
+          <span class="sub-label">팔</span><div class="chips" id="chipsCableArm"></div>
+          <span class="sub-label">하체 · 코어</span><div class="chips" id="chipsCableLowerCore"></div>
+        </div>
+        <div class="cat-pane" id="paneCore">
+          <span class="sub-label">코어 · 맨몸</span><div class="chips" id="chipsCore"></div>
+          <span class="sub-label">스트레칭 · 가동성</span><div class="chips" id="chipsStretch"></div>
+        </div>
+        <span class="sub-label" style="margin-top:14px;">Day A / B / C 개인 운동 분할 세트·횟수 (2페이지 자동 생성)</span>
+        <div class="chips" id="chipsSets"></div>
+      </div>
+
+      <div class="panel full">
+        <div class="panel-head">
+          <h2 class="panel-title">6. 맞춤 유산소 처방 (기구별 강도)</h2>
+          <span class="panel-hint">기구 누르면 전용 강도·시간 열림</span>
+        </div>
+        <div id="cardioAccordion"></div>
+      </div>
+
+      <div class="panel full">
+        <div class="panel-head">
+          <h2 class="panel-title">7. 이달의 헬스케어 칼럼 (1택)</h2>
+          <span class="panel-hint">전 회원 공통</span>
+        </div>
+        <div class="chips" id="chipsTip"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 3-PAGE PREVIEW -->
+  <section class="view-preview">
+    <div class="preview-shell">
+      <div class="kakao-box">
+        <div class="kakao-box-head">
+          <strong>카톡 전송용 한 줄 요약 (길게 눌러 복사하세요)</strong>
+        </div>
+        <p class="kakao-text" id="kakaoText" style="user-select:text;-webkit-user-select:text;"></p>
+      </div>
+
+      <p class="sheet-note">총 3페이지 A4 북클릿이에요. 종이로 뽑거나 카톡용 이미지(PNG)로 저장해 보세요.</p>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%;max-width:540px;">
+        <button type="button" class="m-btn next" id="btnPng1">1장 저장 (리포트)</button>
+        <button type="button" class="m-btn next" id="btnPng2">2장 저장 (처방전)</button>
+        <button type="button" class="m-btn next" id="btnPng3">3장 저장 (체크리스트)</button>
+      </div>
+
+      <span class="page-badge">1 / 3 페이지 · 월간 변화 리포트 &amp; 추이 그래프</span>
+      <div class="sheet-frame">
+        <article class="a4-sheet">
+          <div>
+            <header class="a4-top">
+              <div><h2 class="a4-brand">PREMIUM ON FIT</h2><p class="a4-brand-sub">월간 1:1 멤버십 케어 북클릿 · 개포점</p></div>
+              <div class="a4-meta"><strong id="pvMember1">김OO 회원님</strong><br><span id="pvMonth1">2027년 1월호</span> · <span id="pvCoach1">황민우 대표</span></div>
+            </header>
+            <div class="a4-body">
+              <div class="a4-badges" id="pvBadges"></div>
+              <div class="a4-stats">
+                <div class="stat-box"><span class="stat-label">이번 달 출석</span><span class="stat-val" id="pvAtt">11회</span><span class="stat-diff" id="pvAttGoal">목표 12회</span></div>
+                <div class="stat-box"><span class="stat-label">골격근량</span><span class="stat-val" id="pvMuscle">24.8kg</span><span class="stat-diff" id="pvMuscleDiff">+0.4kg</span></div>
+                <div class="stat-box"><span class="stat-label">체지방률</span><span class="stat-val" id="pvFat">27.1%</span><span class="stat-diff" id="pvFatDiff">-0.8%</span></div>
+                <div class="stat-box"><span class="stat-label">체중</span><span class="stat-val" id="pvWeight">62.3kg</span><span class="stat-diff" id="pvWeightDiff">-0.6kg</span></div>
+              </div>
+              <div class="a4-sec" id="pvChartSec">
+                <h3 class="a4-sec-title">01. 월별 변화 추이 (체지방률 ↓ · 골격근량 ↑)</h3>
+                <div id="pvChart"></div>
+              </div>
+              <div class="a4-sec"><h3 class="a4-sec-title">02. 움직임 · 컨디션 변화</h3><div class="a4-pills" id="pvProgress"></div></div>
+              <div class="a4-sec"><h3 class="a4-sec-title">03. 담당 코치 총평</h3><p class="a4-text" id="pvComment"></p></div>
+              <div class="a4-sec"><h3 class="a4-sec-title">04. 다음 달 집중 목표</h3><div class="a4-pills" id="pvGoals"></div></div>
+              <div class="a4-sec"><h3 class="a4-sec-title" id="pvTipTitle">05. 이달의 헬스케어 칼럼</h3><p class="a4-text" id="pvTipBody"></p></div>
+            </div>
+          </div>
+          <footer class="a4-footer"><span>프리미엄 온핏 개포점 · 서울 강남구 선릉로 40 B1</span><span>Page 1 / 3</span></footer>
+        </article>
+      </div>
+
+      <span class="page-badge">2 / 3 페이지 · 맞춤 식단 · 근력 · 스트레칭 · 기구별 유산소</span>
+      <div class="sheet-frame">
+        <article class="a4-sheet">
+          <div>
+            <header class="a4-top">
+              <div><h2 class="a4-brand">CUSTOM PRESCRIPTION</h2><p class="a4-brand-sub">식단 · 근력운동 · 스트레칭 · 유산소 처방전</p></div>
+              <div class="a4-meta"><strong id="pvMember2">김OO 회원님</strong><br><span id="pvMonth2">2027년 1월호</span></div>
+            </header>
+            <div class="a4-body">
+              <div class="a4-sec">
+                <h3 class="a4-sec-title">01. 권장 식단 · 영양 가이드</h3>
+                <div class="a4-pills" id="pvFood"></div>
+                <p class="a4-text" style="margin-top:5px; color:#5e5343;">· 운동 후 1시간 이내 단백질 20~30g + 하루 수분 1.5~2L 나눠 마시기</p>
+              </div>
+              <div class="a4-sec">
+                <h3 class="a4-sec-title" id="pvWoTitle">02. 혼자 온 날 따라 하는 루틴 (Day A / B / C)</h3>
+                <div id="pvSplitList" style="display:flex;flex-direction:column;gap:4px;"></div>
+              </div>
+              <div class="a4-sec">
+                <h3 class="a4-sec-title">03. 추천 스트레칭 · 가동성 케어</h3>
+                <div class="a4-pills" id="pvStretchPills"></div>
+              </div>
+              <div class="a4-sec">
+                <h3 class="a4-sec-title">04. 기구별 맞춤 유산소 처방</h3>
+                <div id="pvCardioList"></div>
+              </div>
+            </div>
+          </div>
+          <footer class="a4-footer"><span>컨디션이 낮은 날은 강도를 70%로 낮춰 루틴만 유지해 주세요</span><span>Page 2 / 3</span></footer>
+        </article>
+      </div>
+
+      <span class="page-badge">3 / 3 페이지 · 4주 홈케어 체크리스트 &amp; 메모</span>
+      <div class="sheet-frame">
+        <article class="a4-sheet">
+          <div>
+            <header class="a4-top">
+              <div><h2 class="a4-brand">NEXT MONTH ROADMAP</h2><p class="a4-brand-sub">4주 홈케어 체크리스트 &amp; 코치 메모</p></div>
+              <div class="a4-meta"><strong id="pvMember3">김OO 회원님</strong><br><span id="pvCoach3">황민우 대표</span></div>
+            </header>
+            <div class="a4-body">
+              <div class="a4-sec">
+                <h3 class="a4-sec-title">01. 4주 셀프 체크리스트 (직접 체크해 보세요)</h3>
+                <table class="tracker-table">
+                  <thead><tr><th>주차</th><th>PT·개인 운동</th><th>권장 유산소</th><th>단백질·수분</th><th>스트레칭 5분</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>1주차</strong></td><td>□ □ □</td><td>□ □ □</td><td>□ □ □ □ □</td><td>□ □ □ □ □</td></tr>
+                    <tr><td><strong>2주차</strong></td><td>□ □ □</td><td>□ □ □</td><td>□ □ □ □ □</td><td>□ □ □ □ □</td></tr>
+                    <tr><td><strong>3주차</strong></td><td>□ □ □</td><td>□ □ □</td><td>□ □ □ □ □</td><td>□ □ □ □ □</td></tr>
+                    <tr><td><strong>4주차</strong></td><td>□ □ □</td><td>□ □ □</td><td>□ □ □ □ □</td><td>□ □ □ □ □</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="a4-sec" id="pvPhotoSec" style="display:none;">
+                <h3 class="a4-sec-title">02. 이달의 눈바디 · 자세 기록</h3>
+                <img id="pvPhotoImg" alt="회원 기록 사진" style="width:100%;max-height:145px;object-fit:contain;border-radius:8px;border:1px solid #dfd3bd;background:rgba(255,255,255,0.65);">
+              </div>
+              <div class="a4-sec">
+                <h3 class="a4-sec-title">03. 다음 달 인바디 측정 &amp; 피드백 메모</h3>
+                <p class="a4-text" style="color:#655947;">· 다음 측정 예정일: __________________ &nbsp; · 궁금한 점 / 통증 부위:</p>
+                <div class="memo-lines"><div class="memo-line"></div><div class="memo-line"></div><div class="memo-line"></div></div>
+              </div>
+              <div class="a4-sec">
+                <h3 class="a4-sec-title">04. 프리미엄 온핏 개포점의 약속</h3>
+                <p class="a4-text">저희는 회원님 한 분 한 분의 체형과 움직임 기록을 매달 누적 관리합니다. 반짝 빠지는 다이어트가 아니라 통증 없이 오래 유지되는 몸을 목표로, 다음 달에도 흔들림 없이 함께할게요.</p>
+              </div>
+            </div>
+          </div>
+          <footer class="a4-footer"><span>프리미엄 온핏 개포점 · 010-3354-9554 · 평일 07~23시 / 토 10~18시</span><span>Page 3 / 3</span></footer>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMBERS -->
+  <section class="view-members">
+    <div class="panel" style="margin-bottom:12px;">
+      <div class="panel-head" style="margin-bottom:6px;">
+        <h2 class="panel-title">저장된 회원 기록</h2>
+        <button type="button" class="m-btn next" id="btnNewMember">+ 새 회원 시작</button>
+      </div>
+      <p class="panel-hint" style="margin:0 0 10px;">체크하기 화면에서 오른쪽 위 <strong>이 달 저장</strong>을 누르면 월별 기록이 쌓이고, 다음 달에 숫자만 입력해도 변화량과 그래프가 자동 계산돼요.</p>
+      <div class="chips" id="coachFilterChips"></div>
+    </div>
+    <div id="memberList"></div>
+  </section>
+</main>
+
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <button type="button" class="btn-sub" id="btnToggle">3장 미리보기</button>
+    <button type="button" class="btn-main" id="btnPrint">3장 A4 인쇄 · PDF</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="png-modal" id="pngModal" role="dialog" aria-modal="true" aria-labelledby="pngModalTitle">
+  <div class="png-modal-card">
+    <h3 class="png-modal-title" id="pngModalTitle">이미지 준비 완료</h3>
+    <p class="png-modal-desc">아래 <strong>공유 / 사진 저장</strong> 버튼을 누르거나, 이미지를 길게 눌러 <strong>사진 앱에 저장</strong>하세요.</p>
+    <div class="png-modal-img-wrap">
+      <img id="pngModalImg" alt="저장할 리포트 이미지">
+    </div>
+    <div class="png-modal-actions">
+      <a id="pngModalDl" class="m-btn next" download="report.png" href="#">공유 / 사진 저장</a>
+      <button type="button" class="m-btn prev" id="pngModalClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var OPTIONS = {
+    coach: ['황민우 대표', '신목영 대표', '김지선 점장', '김서란 코치', '최종무 코치', '김성준 코치', '이화림 코치'],
+    progress: [
+      '스쿼트 시 무릎 쏠림 감소', '스쿼트 깊이·발목 가동성 향상', '데드리프트 시 허리 말림 감소',
+      '골반 좌우 균형·안정성 개선', '어깨·승모근 긴장 완화', '라운드숄더(말린 어깨) 개선',
+      '거북목·목 뻐근함 완화', '허리·골반 뻐근함 감소', '무릎·고관절 불편감 감소',
+      '코어 안정성·호흡 컨트롤 향상', '복압 유지·힘 전달감 개선', '힙·하체 자극감 개선',
+      '등·견갑대 움직임·자극 개선', '상체·하체 좌우 힘 차이 감소', '중량·반복수 퍼포먼스 상승',
+      '심폐지구력·회복 속도 향상', '수면의 질·아침 컨디션 상승', '부종 완화·전체 라인 정리'
+    ],
+    praise: [
+      '바쁜 일정에도 주 2~3회 꾸준히 출석해 주셔서 운동 리듬이 안정적으로 잡혔습니다.',
+      '동작마다 자극에 집중하신 만큼 코어와 자세 컨트롤이 지난 달보다 훨씬 좋아졌어요.',
+      '수업 외 시간에도 식단과 수분을 같이 챙겨 주셔서 체형 변화 속도가 눈에 띄게 빨라졌습니다.',
+      '컨디션이 떨어지는 날에도 가동성 위주로 루틴을 놓지 않으신 점이 정말 좋았어요.',
+      '예전보다 중량이 늘었는데도 자세가 흔들리지 않고 안정적으로 버텨 주시고 있습니다.',
+      '불편하셨던 부위가 많이 편해져서, 이제 본 운동 강도를 조금씩 올려 볼 단계예요.',
+      '인바디 숫자 이상으로 거울에서 보이는 라인과 움직임이 확실히 깔끔해지셨습니다.',
+      '정체기처럼 느껴져도 몸 안에서는 근력과 기초체력이 꾸준히 쌓이고 있는 구간이에요.',
+      '호흡과 복압 컨트롤이 자연스러워지면서 상·하체 힘 전달이 한결 수월해졌습니다.',
+      '다음 달에는 지금 잡아 둔 기본기를 바탕으로 체지방 감량 속도를 한 단계 더 올려 볼게요.',
+      '주 3회 리듬만 그대로 유지하시면 다음 달 인바디에서 확실한 변화를 보실 수 있습니다.',
+      '꾸준히 쌓아 온 흐름이 아깝지 않게, 다음 달도 컨디션에 맞춰 꼼꼼히 챙겨 드릴게요.'
+    ],
+    goals: ['체지방률 1~2% 감량 구간 진입', '골격근량 +0.3~0.5kg 유지·상승', '주 3회 운동 루틴 고정', '허리·어깨 통증 없는 자세 완성', '스쿼트·데드리프트 기본기 안정화', '복부·힙 라인 집중 강화', '기초체력·심폐지구력 한 단계 업'],
+    foodProtein: ['닭가슴살·안심', '칠면조', '소고기 우둔·홍두깨살', '돼지고기 안심·뒷다리', '오리가슴살', '계란·흰자', '연어', '고등어', '참치(물참치)', '흰살생선(대구·동태)', '새우·오징어', '두부·순두부', '병아리콩·렌틸콩', '그릭요거트', '코티지치즈', '프로틴 쉐이크'],
+    foodCarb: ['현미·잡곡밥', '고구마', '단호박', '감자', '오트밀', '통밀빵', '바나나(운동 전)', '떡(운동 전 소량)', '사과', '브로콜리·시금치', '방울토마토', '양배추·샐러드', '해조류(미역·김)'],
+    foodFat: ['아보카도', '아몬드·호두 한 줌', '올리브오일', '들기름', '블루베리·베리류', '키위·자몽', '다크초콜릿 1~2조각'],
+    foodAvoid: ['야식·늦은 폭식', '정제 탄수화물(흰빵·면)', '액상과당 음료', '짠 국물·나트륨', '튀김류', '달콤한 디저트·베이커리', '가공육(소시지·햄)', '잦은 음주'],
+    macLower: ['레그프레스', '브이스쿼트', '힙어브덕션(벌리기)', '힙어덕션(모으기)'],
+    macBack: ['와이드풀다운', '미들로우', '랫풀다운', '롱풀', '어시스트풀업'],
+    macUpper: ['체스트프레스', '펙덱플라이', '숄더프레스', '사이드레터럴레이즈(머신)'],
+    freeLower: ['바벨 스쿼트', '고블릿 스쿼트', '프론트 스쿼트', '컨벤셔널 데드리프트', '루마니안 데드리프트', '스모 데드리프트', '불가리안 스플릿 스쿼트', '워킹/리버스 런지', '바벨 힙쓰러스트', '굿모닝'],
+    freeChest: ['바벨 벤치프레스', '인클라인 덤벨프레스', '플랫 덤벨프레스', '디클라인 프레스', '덤벨 플라이', '푸시업'],
+    freeBack: ['바벨 로우', '원암 덤벨 로우', '펜들레이 로우', '풀업/친업', '덤벨 풀오버', '덤벨 슈러그'],
+    freeShoulder: ['오버헤드 프레스(바벨)', '덤벨 숄더프레스', '아놀드 프레스', '덤벨 사이드레터럴레이즈', '벤트오버 리어델트레이즈', '덤벨 프론트레이즈', '업라이트 로우'],
+    freeArm: ['바벨 컬', '덤벨 바이셉스 컬', '덤벨 해머 컬', '인클라인 덤벨 컬', '덤벨 트라이셉스 익스텐션', '라잉 트라이셉스 익스텐션(스컬크러셔)', '덤벨 킥백'],
+    cableBack: ['케이블 스트레이트암 풀다운', '케이블 페이스풀', '케이블 시티드로우', '케이블 원암로우', '케이블 랫풀다운'],
+    cableChest: ['케이블 크로스오버', '케이블 로우투하이 플라이', '케이블 하이투로우 플라이', '케이블 체스트프레스'],
+    cableShoulder: ['케이블 레터럴레이즈', '케이블 프론트레이즈', '케이블 리어델트 플라이', '케이블 업라이트 로우'],
+    cableArm: ['케이블 트라이셉스 푸시다운', '케이블 오버헤드 익스텐션', '케이블 바이셉스 컬', '케이블 로프 해머컬'],
+    cableLowerCore: ['케이블 킥백(힙)', '케이블 풀쓰루', '케이블 어브덕션', '케이블 크런치', '케이블 우드찹', '케이블 팔로프 프레스'],
+    core: ['플랭크', '사이드 플랭크', '데드버그', '버드독', '글루트 브리지', '레그 레이즈', '러시안 트위스트', '백익스텐션'],
+    stretch: ['흉추 회전 스트레칭', '장요근 스트레칭', '햄스트링 스트레칭', '둔근(이상근) 폼롤링', '가슴(소흉근) 열기', '고관절 90/90', '종아리·발목 가동성', '목·승모근 이완'],
+    tip: [
+      { id: 'winter', label: '❄️ 겨울철 워밍업', title: '05. 이달의 헬스케어 칼럼 · 겨울철 워밍업 & 혈액순환',
+        body: '기온이 낮은 날엔 정적 스트레칭보다 고관절·흉추 회전 3분 워밍업을 먼저 해 주세요. 관절 윤활이 빨라져 부상 위험이 줄고 본 운동 집중도가 확 올라갑니다.' },
+      { id: 'spring', label: '🌸 봄철 활력·야외', title: '05. 이달의 헬스케어 칼럼 · 봄철 컨디션 & 활동량 업',
+        body: '일교차가 크고 춘곤증이 찾아오기 쉬운 시기예요. 점심 후 10~15분 가벼운 햇빛 산책만 더해도 수면 리듬과 체지방 연소 속도가 눈에 띄게 좋아집니다.' },
+      { id: 'summer', label: '☀️ 여름철 수분·열기', title: '05. 이달의 헬스케어 칼럼 · 여름철 수분 · 전해질 관리',
+        body: '땀 배출이 많은 계절엔 물만 많이 마시기보다 소금 한 꼬집·채소로 전해질을 같이 챙겨 주세요. 컨디션 저하와 붓기를 막아 운동 효율이 훨씬 오래 유지됩니다.' },
+      { id: 'autumn', label: '🍂 가을철 면역·자세', title: '05. 이달의 헬스케어 칼럼 · 가을철 환절기 면역 & 체형',
+        body: '아침저녁 쌀쌀해지면서 어깨가 움츠러들기 쉬워요. 운동 전 가슴 열기와 등 활성화에 3분만 투자해 주시면 환절기 면역력과 상체 라인을 동시에 챙길 수 있습니다.' },
+      { id: 'holiday', label: '외식·명절 회복', title: '05. 이달의 헬스케어 칼럼 · 외식·모임 다음 날 회복',
+        body: '과식한 다음 날 굶기보다 수분 2L 섭취와 가벼운 유산소 20분으로 부종을 먼저 빼 주세요. 칼륨이 풍부한 채소·바나나를 곁들이면 컨디션 회복이 훨씬 빠릅니다.' },
+      { id: 'sleep', label: '수면·피로회복', title: '05. 이달의 헬스케어 칼럼 · 수면과 근육 회복',
+        body: '근육은 운동할 때가 아니라 잘 때 회복됩니다. 잠들기 1시간 전 조명을 낮추고 6.5~7.5시간 숙면을 챙겨 주시면 체지방 감량 속도와 피로 회복이 동시에 좋아져요.' },
+      { id: 'desk', label: '어깨·허리 좌식', title: '05. 이달의 헬스케어 칼럼 · 오래 앉는 날 리셋 루틴',
+        body: '50분 앉아 있었다면 1분만 일어나 가슴을 열고 엉덩이에 힘을 줘 보세요. 뭉친 고관절과 굽은 등만 풀어 줘도 운동할 때 자극과 자세 안정감이 크게 달라집니다.' },
+      { id: 'water', label: '수분·단백질', title: '05. 이달의 헬스케어 칼럼 · 수분과 단백질 타이밍',
+        body: '물은 한 번에 많이 마시기보다 체중(kg) × 30ml를 하루에 나눠 드시는 게 좋아요. 운동 후 1시간 안에 단백질 20~30g을 챙기면 근손실 없이 회복됩니다.' }
+    ]
+  };
+
+  var CARDIO_DEFS = [
+    { id: 'treadmill', name: '러닝머신', intensities: ['속도 4.5~5.5 (가볍게 걷기)', '속도 5.5~6.5 · 경사 2~3% (중강도)', '속도 6.5~8.0 (가벼운 조깅)', '인터벌 (뛰기 1분 + 걷기 2분)'], times: ['15분', '20분', '25분', '30분', '35분', '40분', '45분', '50분', '60분'], timings: ['웨이트 후 바로', '공복 유산소', '휴식일 가볍게'] },
+    { id: 'mymountain', name: '마이마운틴', intensities: ['경사 4~6% · 속도 3.5~4.5 (입문)', '경사 8~10% · 속도 3.5~4.5 (지방연소)', '경사 12~15% · 속도 3.0~4.0 (힙·하체)', '피라미드 (경사 점진 증가→감소)'], times: ['15분', '20분', '25분', '30분', '35분', '40분', '45분', '50분', '60분'], timings: ['웨이트 후 바로', '공복 유산소', '휴식일 가볍게'] },
+    { id: 'stairmaster', name: '천국의 계단', intensities: ['레벨 1~3 (입문 · 순환)', '레벨 4~5 (가벼운 유산소)', '레벨 6~7 (중강도 지방연소)', '레벨 8~10 (고강도 하체·심폐)', '인터벌 (레벨 8 1분 + 레벨 3 2분)'], times: ['10분', '15분', '20분', '25분', '30분', '35분', '40분', '45분', '50분', '60분'], timings: ['웨이트 후 바로', '공복 유산소', '휴식일 가볍게'] }
+  ];
+
+  var PRESETS = [
+    {
+      id: 'diet', label: '🔥 다이어트',
+      data: {
+        progress: ['체중·라인 정리 흐름', '심폐지구력·회복 속도 향상', '부종 완화·전체 라인 정리'],
+        goals: ['체지방률 1~2% 감량 구간 진입', '주 3회 운동 루틴 고정'],
+        foodProtein: ['닭가슴살·안심', '계란·흰자', '그릭요거트', '두부·순두부'],
+        foodCarb: ['현미·잡곡밥', '고구마', '브로콜리·시금치', '양배추·샐러드'],
+        foodFat: ['아보카도', '아몬드·호두 한 줌'],
+        foodAvoid: ['야식·늦은 폭식', '액상과당 음료', '튀김류', '달콤한 디저트·베이커리'],
+        macLower: ['레그프레스', '힙어브덕션(벌리기)'], macBack: ['랫풀다운', '미들로우'], macUpper: ['체스트프레스', '사이드레터럴레이즈(머신)'],
+        freeLower: ['루마니안 데드리프트', '워킹/리버스 런지'], freeChest: [], freeBack: [], freeShoulder: [], freeArm: [],
+        cableBack: ['케이블 페이스풀'], cableChest: [], cableShoulder: [], cableArm: ['케이블 트라이셉스 푸시다운'], cableLowerCore: ['케이블 크런치'],
+        core: ['플랭크', '데드버그'], stretch: ['장요근 스트레칭', '둔근(이상근) 폼롤링', '흉추 회전 스트레칭'],
+        setScheme: '3세트 × 15회 (휴식 60초)',
+        cardio: {
+          treadmill: { on: false, intensity: '속도 5.5~6.5 · 경사 2~3% (중강도)', time: '30분', timing: '웨이트 후 바로' },
+          mymountain: { on: true, intensity: '경사 8~10% · 속도 3.5~4.5 (지방연소)', time: '30분', timing: '웨이트 후 바로' },
+          stairmaster: { on: true, intensity: '레벨 6~7 (중강도 지방연소)', time: '20분', timing: '웨이트 후 바로' }
+        },
+        tip: 'holiday'
+      }
+    },
+    {
+      id: 'muscle', label: '💪 근성장',
+      data: {
+        progress: ['중량·반복수 퍼포먼스 상승', '복압 유지·힘 전달감 개선', '등·견갑대 움직임·자극 개선'],
+        goals: ['골격근량 +0.3~0.5kg 유지·상승', '스쿼트·데드리프트 기본기 안정화'],
+        foodProtein: ['소고기 우둔·홍두깨살', '닭가슴살·안심', '계란·흰자', '연어', '프로틴 쉐이크'],
+        foodCarb: ['현미·잡곡밥', '고구마', '바나나(운동 전)', '떡(운동 전 소량)'],
+        foodFat: ['올리브오일', '아몬드·호두 한 줌'],
+        foodAvoid: ['잦은 음주', '야식·늦은 폭식'],
+        macLower: ['브이스쿼트', '레그프레스'], macBack: ['와이드풀다운', '롱풀', '어시스트풀업'], macUpper: ['숄더프레스', '체스트프레스'],
+        freeLower: ['바벨 스쿼트', '루마니안 데드리프트'], freeChest: ['바벨 벤치프레스', '인클라인 덤벨프레스'], freeBack: ['바벨 로우'], freeShoulder: ['덤벨 사이드레터럴레이즈'], freeArm: ['덤벨 바이셉스 컬'],
+        cableBack: ['케이블 스트레이트암 풀다운'], cableChest: ['케이블 크로스오버'], cableShoulder: [], cableArm: ['케이블 트라이셉스 푸시다운'], cableLowerCore: [],
+        core: ['플랭크', '레그 레이즈'], stretch: ['가슴(소흉근) 열기', '고관절 90/90'],
+        setScheme: '4세트 × 8~10회 (휴식 90초)',
+        cardio: {
+          treadmill: { on: true, intensity: '속도 4.5~5.5 (가볍게 걷기)', time: '20분', timing: '웨이트 후 바로' },
+          mymountain: { on: false, intensity: '경사 4~6% · 속도 3.5~4.5 (입문)', time: '20분', timing: '웨이트 후 바로' },
+          stairmaster: { on: false, intensity: '레벨 4~5 (가벼운 유산소)', time: '15분', timing: '웨이트 후 바로' }
+        },
+        tip: 'water'
+      }
+    },
+    {
+      id: 'posture', label: '🧘 체형교정',
+      data: {
+        progress: ['라운드숄더(말린 어깨) 개선', '골반 좌우 균형·안정성 개선', '어깨·승모근 긴장 완화'],
+        goals: ['허리·어깨 통증 없는 자세 완성', '코어·힙 라인 집중 강화'],
+        foodProtein: ['닭가슴살·안심', '두부·순두부', '그릭요거트', '계란·흰자'],
+        foodCarb: ['현미·잡곡밥', '브로콜리·시금치', '방울토마토'],
+        foodFat: ['올리브오일', '아보카도'],
+        foodAvoid: ['짠 국물·나트륨', '액상과당 음료'],
+        macLower: ['힙어브덕션(벌리기)', '힙어덕션(모으기)'], macBack: ['미들로우', '랫풀다운'], macUpper: ['펙덱플라이'],
+        freeLower: ['불가리안 스플릿 스쿼트', '바벨 힙쓰러스트'], freeChest: [], freeBack: ['원암 덤벨 로우'], freeShoulder: ['벤트오버 리어델트레이즈'], freeArm: [],
+        cableBack: ['케이블 페이스풀', '케이블 시티드로우'], cableChest: [], cableShoulder: ['케이블 리어델트 플라이'], cableArm: [], cableLowerCore: ['케이블 팔로프 프레스'],
+        core: ['데드버그', '버드독', '글루트 브리지', '사이드 플랭크'], stretch: ['흉추 회전 스트레칭', '가슴(소흉근) 열기', '장요근 스트레칭', '목·승모근 이완'],
+        setScheme: '3세트 × 12회 (자극 · 자세 집중)',
+        cardio: {
+          treadmill: { on: true, intensity: '속도 4.5~5.5 (가볍게 걷기)', time: '25분', timing: '웨이트 후 바로' },
+          mymountain: { on: true, intensity: '경사 4~6% · 속도 3.5~4.5 (입문)', time: '20분', timing: '휴식일 가볍게' },
+          stairmaster: { on: false, intensity: '레벨 1~3 (입문 · 순환)', time: '15분', timing: '웨이트 후 바로' }
+        },
+        tip: 'desk'
+      }
+    },
+    {
+      id: 'rehab', label: '🌿 재활·통증 케어',
+      data: {
+        progress: ['허리·골반 뻐근함 감소', '무릎·고관절 불편감 감소', '코어 안정성·호흡 컨트롤 향상'],
+        goals: ['허리·어깨 통증 없는 자세 완성', '주 3회 운동 루틴 고정'],
+        foodProtein: ['연어', '두부·순두부', '계란·흰자', '그릭요거트'],
+        foodCarb: ['현미·잡곡밥', '단호박', '브로콜리·시금치', '해조류(미역·김)'],
+        foodFat: ['들기름', '블루베리·베리류'],
+        foodAvoid: ['잦은 음주', '짠 국물·나트륨', '가공육(소시지·햄)'],
+        macLower: ['레그프레스', '힙어브덕션(벌리기)'], macBack: ['미들로우'], macUpper: [],
+        freeLower: ['고블릿 스쿼트'], freeChest: [], freeBack: [], freeShoulder: [], freeArm: [],
+        cableBack: ['케이블 페이스풀'], cableChest: [], cableShoulder: [], cableArm: [], cableLowerCore: ['케이블 팔로프 프레스'],
+        core: ['데드버그', '버드독', '글루트 브리지', '사이드 플랭크'], stretch: ['흉추 회전 스트레칭', '장요근 스트레칭', '햄스트링 스트레칭', '둔근(이상근) 폼롤링', '종아리·발목 가동성'],
+        setScheme: '2~3세트 × 10~12회 (통증 없는 범위)',
+        cardio: {
+          treadmill: { on: true, intensity: '속도 4.5~5.5 (가볍게 걷기)', time: '25분', timing: '웨이트 후 바로' },
+          mymountain: { on: false, intensity: '경사 4~6% · 속도 3.5~4.5 (입문)', time: '15분', timing: '휴식일 가볍게' },
+          stairmaster: { on: true, intensity: '레벨 1~3 (입문 · 순환)', time: '10분', timing: '휴식일 가볍게' }
+        },
+        tip: 'sleep'
+      }
+    }
+  ];
+
+  var SET_SCHEMES = [
+    '3세트 × 12회 (기본 균형)',
+    '3세트 × 15회 (휴식 60초)',
+    '4세트 × 8~10회 (휴식 90초)',
+    '3세트 × 12회 (자극 · 자세 집중)',
+    '2~3세트 × 10~12회 (통증 없는 범위)'
+  ];
+
+  var WORKOUT_KEYS = ['macLower','macBack','macUpper','freeLower','freeChest','freeBack','freeShoulder','freeArm','cableBack','cableChest','cableShoulder','cableArm','cableLowerCore','core'];
+  var MEMBER_PREFIX = 'onfit_m_';
+  var SEED_KEY = 'onfit_m_seeded_v4';
+
+  function cloneVal(v) { return JSON.parse(JSON.stringify(v)); }
+
+  function blankDraft(name, ym, coach) {
+    return {
+      memberName: name || '김OO',
+      reportYm: ym || '2027-01',
+      coach: coach || '황민우 대표',
+      goalEvent: '',
+      goalDate: '',
+      photo: '',
+      setScheme: '3세트 × 12회 (기본 균형)',
+      att: 11, attGoal: 12,
+      weight: '', muscle: '', fat: '',
+      progress: ['스쿼트 시 무릎 쏠림 감소', '코어 안정성·호흡 컨트롤 향상'],
+      praise: [OPTIONS.praise[0]],
+      goals: ['체지방률 1~2% 감량 구간 진입', '주 3회 운동 루틴 고정'],
+      foodProtein: ['닭가슴살·안심', '계란·흰자', '그릭요거트'],
+      foodCarb: ['현미·잡곡밥', '고구마', '브로콜리·시금치'],
+      foodFat: ['아보카도'],
+      foodAvoid: ['야식·늦은 폭식', '액상과당 음료'],
+      macLower: ['레그프레스', '힙어브덕션(벌리기)'],
+      macBack: ['와이드풀다운', '랫풀다운'],
+      macUpper: ['체스트프레스', '사이드레터럴레이즈(머신)'],
+      freeLower: ['루마니안 데드리프트'], freeChest: [], freeBack: [], freeShoulder: [], freeArm: [],
+      cableBack: ['케이블 페이스풀'], cableChest: [], cableShoulder: [], cableArm: ['케이블 트라이셉스 푸시다운'], cableLowerCore: [],
+      core: ['데드버그', '플랭크'],
+      stretch: ['흉추 회전 스트레칭', '장요근 스트레칭', '둔근(이상근) 폼롤링'],
+      cardio: {
+        treadmill: { on: false, intensity: '속도 5.5~6.5 · 경사 2~3% (중강도)', time: '20분', timing: '웨이트 후 바로' },
+        mymountain: { on: true, intensity: '경사 8~10% · 속도 3.5~4.5 (지방연소)', time: '20분', timing: '웨이트 후 바로' },
+        stairmaster: { on: true, intensity: '레벨 6~7 (중강도 지방연소)', time: '20분', timing: '웨이트 후 바로' }
+      },
+      tip: 'winter'
+    };
+  }
+
+  function memberIdFromName(name) {
+    return encodeURIComponent((name || 'member').trim().replace(/\s+/g, ' '));
+  }
+
+  function getAllMembers() {
+    var list = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(MEMBER_PREFIX) === 0 && k !== SEED_KEY) {
+        try {
+          var obj = JSON.parse(localStorage.getItem(k));
+          if (obj && obj.name && obj.records) list.push(obj);
+        } catch (e) {}
+      }
+    }
+    list.sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
+    return list;
+  }
+
+  function getMember(name) {
+    var raw = localStorage.getItem(MEMBER_PREFIX + memberIdFromName(name));
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (e) { return null; }
+  }
+
+  function saveMemberRecord(draft) {
+    var name = (draft.memberName || '').trim();
+    if (!name) { showToast('회원 성함을 먼저 입력해 주세요.'); return false; }
+    var ym = draft.reportYm || '2027-01';
+    var key = MEMBER_PREFIX + memberIdFromName(name);
+    var m = getMember(name) || { name: name, coach: draft.coach, records: {} };
+    m.coach = draft.coach;
+    m.records[ym] = cloneVal(draft);
+    localStorage.setItem(key, JSON.stringify(m));
+    return true;
+  }
+
+  function seedSampleIfNeeded() {
+    if (localStorage.getItem(SEED_KEY)) return;
+    var dec = blankDraft('김OO', '2026-12', '황민우 대표');
+    dec.att = 9; dec.attGoal = 12; dec.weight = '62.9'; dec.muscle = '24.4'; dec.fat = '27.9';
+    var jan = blankDraft('김OO', '2027-01', '황민우 대표');
+    jan.att = 11; jan.attGoal = 12; jan.weight = '62.3'; jan.muscle = '24.8'; jan.fat = '27.1';
+    jan.progress = ['스쿼트 시 무릎 쏠림 감소', '어깨·승모근 긴장 완화', '코어 안정성·호흡 컨트롤 향상'];
+    var m = { name: '김OO', coach: '황민우 대표', records: { '2026-12': dec, '2027-01': jan } };
+    localStorage.setItem(MEMBER_PREFIX + memberIdFromName('김OO'), JSON.stringify(m));
+    localStorage.setItem(SEED_KEY, '1');
+  }
+
+  var state = blankDraft('김OO', '2027-01', '황민우 대표');
+  var pendingDelete = null;
+
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  function parseNum(v) {
+    var n = parseFloat(String(v || '').replace(/[^\d.\-]/g, ''));
+    return isNaN(n) ? null : n;
+  }
+
+  function fmtDiff(cur, prev, unit) {
+    if (cur === null || prev === null) return '';
+    var d = cur - prev;
+    if (Math.abs(d) < 0.001) return '0.0' + unit;
+    return (d > 0 ? '+' : '') + d.toFixed(1) + unit;
+  }
+
+  function formatYmLabel(ym) {
+    if (!ym || ym.indexOf('-') === -1) return ym || '';
+    var p = ym.split('-');
+    return p[0] + '년 ' + parseInt(p[1], 10) + '월';
+  }
+
+  function shortYmLabel(ym) {
+    if (!ym || ym.indexOf('-') === -1) return ym || '';
+    var p = ym.split('-');
+    return p[0].slice(2) + '.' + p[1];
+  }
+
+  var selectedCompareYm = '';
+
+  function getComparison() {
+    var m = getMember(state.memberName);
+    if (!m || !m.records) {
+      return {
+        prevYm: null, prev: null, firstYm: null, first: null,
+        baseYm: null, base: null, otherYms: [], series: [],
+        totalAtt: Number(state.att) || 0, streak: 0, monthsCount: 1
+      };
+    }
+    var yms = Object.keys(m.records).sort();
+    var curYm = state.reportYm || '2027-01';
+    var prevYm = null;
+    for (var i = 0; i < yms.length; i++) {
+      if (yms[i] < curYm) prevYm = yms[i];
+    }
+    var firstYm = yms.length && yms[0] < curYm ? yms[0] : null;
+    // Combine all saved months + current live values (NO 6-month limit!)
+    var map = {};
+    yms.forEach(function (k) { map[k] = m.records[k]; });
+    map[curYm] = state;
+    var allYms = Object.keys(map).sort();
+    var otherYms = allYms.filter(function (k) { return k !== curYm; });
+    var baseYm = (selectedCompareYm && selectedCompareYm !== curYm && map[selectedCompareYm])
+      ? selectedCompareYm
+      : prevYm;
+    if (!baseYm && otherYms.length) baseYm = otherYms[0];
+
+    var series = allYms.map(function (k) {
+      return {
+        ym: k,
+        att: Number(map[k].att) || 0,
+        attGoal: Number(map[k].attGoal) || 0,
+        w: parseNum(map[k].weight),
+        m: parseNum(map[k].muscle),
+        f: parseNum(map[k].fat)
+      };
+    });
+    // Total cumulative attendance & consecutive 80%+ streak up to curYm
+    var totalAtt = 0, streak = 0;
+    var upToCur = allYms.filter(function (k) { return k <= curYm; });
+    upToCur.forEach(function (k) { totalAtt += (Number(map[k].att) || 0); });
+    for (var j = upToCur.length - 1; j >= 0; j--) {
+      var rec = map[upToCur[j]];
+      var g = Number(rec.attGoal) || 0;
+      var a = Number(rec.att) || 0;
+      if (g > 0 && a / g >= 0.8) streak++;
+      else break;
+    }
+    return {
+      prevYm: prevYm, prev: prevYm ? map[prevYm] : null,
+      firstYm: firstYm, first: firstYm ? map[firstYm] : null,
+      baseYm: baseYm, base: baseYm ? map[baseYm] : null,
+      otherYms: otherYms,
+      series: series,
+      totalAtt: totalAtt,
+      streak: streak,
+      monthsCount: upToCur.length
+    };
+  }
+
+  function calcDday(dateStr) {
+    if (!dateStr) return '';
+    var parts = dateStr.split('-');
+    if (parts.length !== 3) return '';
+    var target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var diff = Math.round((target - today) / 86400000);
+    if (diff > 0) return 'D-' + diff;
+    if (diff === 0) return 'D-DAY';
+    return 'D+' + Math.abs(diff);
+  }
+
+  function buildSplitDays(st) {
+    var dayA = [].concat(st.macLower || [], st.freeLower || []);
+    var dayB = [].concat(st.macBack || [], st.freeBack || [], st.cableBack || [], st.freeShoulder || [], st.cableShoulder || [], (st.macUpper || []).filter(function (x) { return x.indexOf('숄더') !== -1 || x.indexOf('사이드') !== -1; }));
+    var dayC = [].concat((st.macUpper || []).filter(function (x) { return x.indexOf('숄더') === -1 && x.indexOf('사이드') === -1; }), st.freeChest || [], st.cableChest || [], st.freeArm || [], st.cableArm || [], st.cableLowerCore || [], st.core || []);
+    var out = [];
+    if (dayA.length) out.push({ title: 'Day A · 하체 · 힙', items: dayA });
+    if (dayB.length) out.push({ title: 'Day B · 등 · 어깨', items: dayB });
+    if (dayC.length) out.push({ title: 'Day C · 가슴 · 팔 · 코어', items: dayC });
+    return out;
+  }
+
+  function renderPresetButtons() {
+    var wrap = document.getElementById('chipsPreset');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    PRESETS.forEach(function (pr) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip gold'; b.textContent = pr.label;
+      b.addEventListener('click', function () {
+        Object.keys(pr.data).forEach(function (k) { state[k] = cloneVal(pr.data[k]); });
+        renderAllInputs(); renderPreview();
+        showToast(pr.label + ' 프리셋 적용 완료!');
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  function renderChart(series, baseYm) {
+    var wrap = document.getElementById('pvChart');
+    wrap.innerHTML = '';
+    var valid = series.filter(function (s) { return s.m !== null || s.f !== null || s.w !== null; });
+    if (valid.length < 2) {
+      var p = document.createElement('p');
+      p.className = 'a4-text'; p.style.color = '#7d715e';
+      p.textContent = '2개월 이상 기록을 저장하면 변화 그래프와 전체 월 비교표가 자동으로 그려집니다.';
+      wrap.appendChild(p); return;
+    }
+
+    var W = 460, H = 122, padL = 32, padR = 32, padT = 20, padB = 34;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('class', 'chart-wrap');
+
+    function drawLine(key, color, yOffLabel, unit) {
+      var pts = [];
+      valid.forEach(function (d, idx) {
+        if (d[key] !== null) pts.push({ idx: idx, val: d[key], ym: d.ym });
+      });
+      if (pts.length < 2) return;
+      var vals = pts.map(function (p) { return p.val; });
+      var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+      var range = max - min || 1;
+      var coords = pts.map(function (p) {
+        var x = padL + (valid.length === 1 ? plotW / 2 : (p.idx / (valid.length - 1)) * plotW);
+        var y = padT + plotH - ((p.val - min) / range) * plotH;
+        return { x: x, y: y, val: p.val, ym: p.ym };
+      });
+      var path = document.createElementNS(svgNS, 'polyline');
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', color);
+      path.setAttribute('stroke-width', '2.5');
+      path.setAttribute('points', coords.map(function (c) { return c.x + ',' + c.y; }).join(' '));
+      svg.appendChild(path);
+      coords.forEach(function (c) {
+        var dot = document.createElementNS(svgNS, 'circle');
+        dot.setAttribute('cx', c.x); dot.setAttribute('cy', c.y); dot.setAttribute('r', '4'); dot.setAttribute('fill', color);
+        svg.appendChild(dot);
+        var txt = document.createElementNS(svgNS, 'text');
+        txt.setAttribute('x', c.x); txt.setAttribute('y', Math.max(10, Math.min(H - 18, c.y + yOffLabel)));
+        txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('font-size', '9');
+        txt.setAttribute('font-weight', '700'); txt.setAttribute('fill', color);
+        txt.textContent = c.val.toFixed(1) + unit;
+        svg.appendChild(txt);
+      });
+    }
+
+    // X-axis labels cleanly separated below chart area
+    valid.forEach(function (d, idx) {
+      var x = padL + (idx / (valid.length - 1)) * plotW;
+      var lbl = document.createElementNS(svgNS, 'text');
+      lbl.setAttribute('x', x); lbl.setAttribute('y', H - 4);
+      lbl.setAttribute('text-anchor', 'middle'); lbl.setAttribute('font-size', '8.5');
+      lbl.setAttribute('fill', '#6e6250'); lbl.textContent = shortYmLabel(d.ym);
+      svg.appendChild(lbl);
+    });
+
+    drawLine('m', '#2c6a4a', -8, 'kg');
+    drawLine('f', '#a35d3b', 13, '%');
+
+    // Mini legend
+    var leg = document.createElement('div');
+    leg.style.cssText = 'display:flex;gap:12px;font-size:8.5px;color:#5c5448;margin-top:2px;font-weight:700;align-items:center;';
+    var l1 = document.createElement('span'); l1.style.color = '#2c6a4a'; l1.textContent = '● 골격근량(kg)';
+    var l2 = document.createElement('span'); l2.style.color = '#a35d3b'; l2.textContent = '● 체지방률(%)';
+    var l3 = document.createElement('span'); l3.style.color = '#7c6031'; l3.style.marginLeft = 'auto';
+    l3.textContent = '전체 ' + valid.length + '개월 누적 비교';
+    leg.appendChild(l1); leg.appendChild(l2); leg.appendChild(l3);
+    wrap.appendChild(svg); wrap.appendChild(leg);
+
+    // All-months comparison table
+    var firstRec = valid[0];
+    var curYm = state.reportYm || '2027-01';
+    var tbl = document.createElement('table'); tbl.className = 'all-months-tbl';
+    tbl.innerHTML = '<thead><tr><th>측정월</th><th>출석</th><th>체중</th><th>골격근</th><th>체지방률</th><th>첫 달 대비</th></tr></thead>';
+    var tb = document.createElement('tbody');
+    valid.forEach(function (d, idx) {
+      var tr = document.createElement('tr');
+      if (d.ym === curYm) tr.className = 'is-cur';
+      else if (baseYm && d.ym === baseYm) tr.className = 'is-base';
+      var diffParts = [];
+      if (idx > 0) {
+        if (d.m !== null && firstRec.m !== null) diffParts.push('근' + fmtDiff(d.m, firstRec.m, ''));
+        if (d.f !== null && firstRec.f !== null) diffParts.push('지' + fmtDiff(d.f, firstRec.f, '%'));
+      }
+      var diffTxt = idx === 0 ? '기준' : (diffParts.length ? diffParts.join(' · ') : '-');
+      tr.innerHTML =
+        '<td>' + shortYmLabel(d.ym) + (d.ym === curYm ? ' (현재)' : '') + '</td>' +
+        '<td>' + d.att + '회</td>' +
+        '<td>' + (d.w !== null ? d.w.toFixed(1) : '-') + '</td>' +
+        '<td>' + (d.m !== null ? d.m.toFixed(1) : '-') + '</td>' +
+        '<td>' + (d.f !== null ? d.f.toFixed(1) + '%' : '-') + '</td>' +
+        '<td>' + diffTxt + '</td>';
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb);
+    wrap.appendChild(tbl);
+  }
+
+  function renderChipGroup(id, list, key, single, isGold) {
+    var wrap = document.getElementById(id); wrap.innerHTML = '';
+    list.forEach(function (item) {
+      var value = typeof item === 'string' ? item : item.id;
+      var label = typeof item === 'string' ? item : item.label;
+      var btn = document.createElement('button'); btn.type = 'button';
+      btn.className = 'chip' + (isGold ? ' gold' : '');
+      var active = single ? state[key] === value : (Array.isArray(state[key]) && state[key].indexOf(value) !== -1);
+      if (active) btn.classList.add('active');
+      btn.textContent = label;
+      btn.addEventListener('click', function () {
+        if (single) { state[key] = value; }
+        else {
+          var arr = Array.isArray(state[key]) ? state[key].slice() : [];
+          var idx = arr.indexOf(value);
+          if (idx === -1) arr.push(value); else arr.splice(idx, 1);
+          state[key] = arr;
+        }
+        renderChipGroup(id, list, key, single, isGold);
+        renderPreview();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderCardioAccordion() {
+    var container = document.getElementById('cardioAccordion'); container.innerHTML = '';
+    CARDIO_DEFS.forEach(function (def) {
+      var cfg = state.cardio[def.id] || { on: false, intensity: def.intensities[0], time: def.times[1], timing: def.timings[0] };
+      var card = document.createElement('div'); card.className = 'cardio-card' + (cfg.on ? ' enabled' : '');
+      var head = document.createElement('button'); head.type = 'button'; head.className = 'cardio-head';
+      var n = document.createElement('span'); n.className = 'cardio-name'; n.textContent = def.name;
+      var st = document.createElement('span'); st.className = 'cardio-status'; st.textContent = cfg.on ? '선택됨 (끄기)' : '탭해서 추가';
+      head.appendChild(n); head.appendChild(st);
+      head.addEventListener('click', function () {
+        state.cardio[def.id].on = !state.cardio[def.id].on;
+        renderCardioAccordion(); renderPreview();
+      });
+      var body = document.createElement('div'); body.className = 'cardio-body';
+      function makeRow(title, items, field, isGold) {
+        var lbl = document.createElement('span'); lbl.className = 'sub-label'; lbl.textContent = title;
+        var row = document.createElement('div'); row.className = 'chips';
+        items.forEach(function (txt) {
+          var b = document.createElement('button'); b.type = 'button';
+          b.className = 'chip' + (isGold ? ' gold' : '') + (cfg[field] === txt ? ' active' : '');
+          b.textContent = txt;
+          b.addEventListener('click', function () {
+            state.cardio[def.id][field] = txt;
+            renderCardioAccordion(); renderPreview();
+          });
+          row.appendChild(b);
+        });
+        body.appendChild(lbl); body.appendChild(row);
+      }
+      makeRow(def.name + ' 전용 강도', def.intensities, 'intensity', true);
+      makeRow('권장 시간', def.times, 'time', false);
+      makeRow('추천 타이밍', def.timings, 'timing', false);
+      card.appendChild(head); card.appendChild(body); container.appendChild(card);
+    });
+  }
+
+  function renderAllInputs() {
+    document.getElementById('memberName').value = state.memberName || '';
+    document.getElementById('reportYm').value = state.reportYm || '2027-01';
+    document.getElementById('weight').value = state.weight || '';
+    document.getElementById('muscle').value = state.muscle || '';
+    document.getElementById('fat').value = state.fat || '';
+    document.getElementById('attVal').textContent = (state.att || 0) + '회';
+    document.getElementById('attGoalVal').textContent = (state.attGoal || 0) + '회';
+
+    var thumb = document.getElementById('photoThumb');
+    var rmBtn = document.getElementById('btnRemovePhoto');
+    var phHint = document.getElementById('photoHint');
+    if (state.photo) {
+      thumb.src = state.photo; thumb.style.display = 'block';
+      rmBtn.style.display = 'inline-block'; phHint.textContent = '첨부됨 (3페이지에 표시)';
+    } else {
+      thumb.removeAttribute('src'); thumb.style.display = 'none';
+      rmBtn.style.display = 'none'; phHint.textContent = '3페이지 리포트 · PNG에 자동 포함';
+    }
+
+    renderPresetButtons();
+    renderChipGroup('chipsCoach', OPTIONS.coach, 'coach', true, true);
+    renderChipGroup('chipsSets', SET_SCHEMES, 'setScheme', true, true);
+    renderChipGroup('chipsProgress', OPTIONS.progress, 'progress', false, false);
+    renderChipGroup('chipsPraise', OPTIONS.praise, 'praise', false, false);
+    renderChipGroup('chipsGoals', OPTIONS.goals, 'goals', false, true);
+    renderChipGroup('chipsFoodProtein', OPTIONS.foodProtein, 'foodProtein', false, false);
+    renderChipGroup('chipsFoodCarb', OPTIONS.foodCarb, 'foodCarb', false, false);
+    renderChipGroup('chipsFoodFat', OPTIONS.foodFat, 'foodFat', false, false);
+    renderChipGroup('chipsFoodAvoid', OPTIONS.foodAvoid, 'foodAvoid', false, false);
+    renderChipGroup('chipsMacLower', OPTIONS.macLower, 'macLower', false, true);
+    renderChipGroup('chipsMacBack', OPTIONS.macBack, 'macBack', false, true);
+    renderChipGroup('chipsMacUpper', OPTIONS.macUpper, 'macUpper', false, true);
+    renderChipGroup('chipsFreeLower', OPTIONS.freeLower, 'freeLower', false, false);
+    renderChipGroup('chipsFreeChest', OPTIONS.freeChest, 'freeChest', false, false);
+    renderChipGroup('chipsFreeBack', OPTIONS.freeBack, 'freeBack', false, false);
+    renderChipGroup('chipsFreeShoulder', OPTIONS.freeShoulder, 'freeShoulder', false, false);
+    renderChipGroup('chipsFreeArm', OPTIONS.freeArm, 'freeArm', false, false);
+    renderChipGroup('chipsCableBack', OPTIONS.cableBack, 'cableBack', false, false);
+    renderChipGroup('chipsCableChest', OPTIONS.cableChest, 'cableChest', false, false);
+    renderChipGroup('chipsCableShoulder', OPTIONS.cableShoulder, 'cableShoulder', false, false);
+    renderChipGroup('chipsCableArm', OPTIONS.cableArm, 'cableArm', false, false);
+    renderChipGroup('chipsCableLowerCore', OPTIONS.cableLowerCore, 'cableLowerCore', false, false);
+    renderChipGroup('chipsCore', OPTIONS.core, 'core', false, true);
+    renderChipGroup('chipsStretch', OPTIONS.stretch, 'stretch', false, false);
+    renderChipGroup('chipsTip', OPTIONS.tip, 'tip', true, true);
+    renderCardioAccordion();
+  }
+
+  function appendPills(el, arr, cls) {
+    el.innerHTML = '';
+    if (!arr || !arr.length) {
+      var s = document.createElement('span'); s.className = 'a4-text'; s.style.color = '#8b806f'; s.textContent = '선택 항목 없음';
+      el.appendChild(s); return;
+    }
+    arr.forEach(function (t) {
+      var p = document.createElement('span'); p.className = 'a4-pill' + (cls ? ' ' + cls : ''); p.textContent = t; el.appendChild(p);
+    });
+  }
+
+  function renderPreview() {
+    var name = (state.memberName || '회원').trim();
+    var monthLabel = formatYmLabel(state.reportYm || '2027-01');
+    var coach = state.coach || '황민우 대표';
+    document.getElementById('pvMember1').textContent = name + ' 회원님';
+    document.getElementById('pvMember2').textContent = name + ' 회원님';
+    document.getElementById('pvMember3').textContent = name + ' 회원님';
+    document.getElementById('pvMonth1').textContent = monthLabel + '호';
+    document.getElementById('pvMonth2').textContent = monthLabel + '호';
+    document.getElementById('pvCoach1').textContent = coach;
+    document.getElementById('pvCoach3').textContent = coach;
+
+    var cmp = getComparison();
+    var curW = parseNum(state.weight), curM = parseNum(state.muscle), curF = parseNum(state.fat);
+    var baseRec = cmp.base || cmp.prev;
+    var baseYmLabel = cmp.baseYm ? (cmp.baseYm === cmp.prevYm ? '지난달' : shortYmLabel(cmp.baseYm)) : '';
+    var pW = baseRec ? parseNum(baseRec.weight) : null;
+    var pM = baseRec ? parseNum(baseRec.muscle) : null;
+    var pF = baseRec ? parseNum(baseRec.fat) : null;
+
+    var dW = fmtDiff(curW, pW, 'kg');
+    var dM = fmtDiff(curM, pM, 'kg');
+    var dF = fmtDiff(curF, pF, '%');
+
+    var curFatMass = (curW !== null && curF !== null) ? (curW * curF / 100) : null;
+    var prevFatMass = (pW !== null && pF !== null) ? (pW * pF / 100) : null;
+    var dFatMass = fmtDiff(curFatMass, prevFatMass, 'kg');
+
+    document.getElementById('pvAtt').textContent = (state.att || 0) + '회';
+    document.getElementById('pvAttGoal').textContent = '목표 ' + (state.attGoal || 0) + '회';
+    document.getElementById('pvMuscle').textContent = curM !== null ? curM.toFixed(1) + 'kg' : '-';
+    document.getElementById('pvMuscleDiff').textContent = dM ? (baseYmLabel + ' 대비 ' + dM) : '기준 기록';
+    document.getElementById('pvFat').textContent = curF !== null ? curF.toFixed(1) + '%' : '-';
+    document.getElementById('pvFatDiff').textContent = dF ? (baseYmLabel + ' 대비 ' + dF) : '기준 기록';
+    document.getElementById('pvWeight').textContent = curW !== null ? curW.toFixed(1) + 'kg' : '-';
+    document.getElementById('pvWeightDiff').textContent = dW ? (baseYmLabel + ' 대비 ' + dW) : '기준 기록';
+
+    var bar = document.getElementById('autoDiffBar');
+    var hint = document.getElementById('memberLinkHint');
+    bar.innerHTML = '';
+    if (baseRec && cmp.baseYm) {
+      hint.textContent = '총 ' + cmp.series.length + '개월 저장됨 · 비교 기준 선택 가능';
+      var line = document.createElement('div');
+      line.textContent = '📊 ' + formatYmLabel(cmp.baseYm) + ' 대비: 체중 ' + (dW || '-') + ' · 골격근 ' + (dM || '-') + ' · 체지방률 ' + (dF || '-') + (dFatMass ? ' · 체지방량 ' + dFatMass : '');
+      bar.appendChild(line);
+      if (cmp.first && cmp.firstYm && cmp.firstYm !== cmp.baseYm) {
+        var fLine = document.createElement('div');
+        fLine.style.cssText = 'font-size:11.5px;color:#5c5448;margin-top:3px;';
+        fLine.textContent = '첫 측정(' + shortYmLabel(cmp.firstYm) + ') 대비: 체중 ' + (fmtDiff(curW, parseNum(cmp.first.weight), 'kg') || '-') +
+          ' · 골격근 ' + (fmtDiff(curM, parseNum(cmp.first.muscle), 'kg') || '-') +
+          ' · 체지방률 ' + (fmtDiff(curF, parseNum(cmp.first.fat), '%') || '-');
+        bar.appendChild(fLine);
+      }
+      if (cmp.otherYms && cmp.otherYms.length > 0) {
+        var row = document.createElement('div'); row.className = 'cmp-base-row';
+        var lbl = document.createElement('span');
+        lbl.style.cssText = 'font-size:11px;color:#6e6250;font-weight:700;align-self:center;margin-right:2px;';
+        lbl.textContent = '비교 월:';
+        row.appendChild(lbl);
+        cmp.otherYms.forEach(function (oym) {
+          var cb = document.createElement('button');
+          cb.type = 'button';
+          cb.className = 'cmp-base-btn' + (oym === cmp.baseYm ? ' active' : '');
+          cb.textContent = shortYmLabel(oym) + (oym === cmp.firstYm ? '(첫달)' : (oym === cmp.prevYm ? '(전달)' : ''));
+          cb.addEventListener('click', function () {
+            selectedCompareYm = oym;
+            renderPreview();
+          });
+          row.appendChild(cb);
+        });
+        bar.appendChild(row);
+      }
+    } else {
+      hint.textContent = '첫 기준 기록';
+      bar.textContent = '이 달 저장을 누르면 기준 기록이 생기고, 모든 측정 월을 누적 비교할 수 있습니다.';
+    }
+
+    // Achievement badges (body composition & current month attendance)
+    var badgesEl = document.getElementById('pvBadges'); badgesEl.innerHTML = '';
+    var badgeList = [];
+    if (pM !== null && curM !== null && curM > pM) badgeList.push('골격근량 상승 (' + dM + ')');
+    if (pF !== null && curF !== null && curF < pF) badgeList.push('체지방률 감소 (' + dF + ')');
+    if (prevFatMass !== null && curFatMass !== null && curFatMass < prevFatMass) badgeList.push('체지방량 ' + dFatMass);
+    if ((state.attGoal || 0) > 0 && (state.att || 0) / state.attGoal >= 0.9) badgeList.push('이번 달 출석 90%+ 달성');
+    if (cmp.first && cmp.firstYm !== cmp.prevYm) {
+      var fF = parseNum(cmp.first.fat);
+      if (fF !== null && curF !== null && curF < fF) badgeList.push('첫 기록 대비 체지방 ' + fmtDiff(curF, fF, '%'));
+    }
+    badgeList.forEach(function (b) {
+      var sp = document.createElement('span'); sp.className = 'a4-win-badge'; sp.textContent = '✓ ' + b; badgesEl.appendChild(sp);
+    });
+
+    renderChart(cmp.series, cmp.baseYm);
+
+    appendPills(document.getElementById('pvProgress'), state.progress);
+    document.getElementById('pvComment').textContent = (Array.isArray(state.praise) && state.praise.length)
+      ? state.praise.join(' ') : '이번 달에도 꾸준히 운동하느라 고생 많으셨어요. 다음 달도 함께 이어가 볼게요!';
+    appendPills(document.getElementById('pvGoals'), state.goals);
+
+    var foodCount = 0; var pvFood = document.getElementById('pvFood'); pvFood.innerHTML = '';
+    ['foodProtein','foodCarb','foodFat'].forEach(function (fk) {
+      (state[fk] || []).forEach(function (t) { foodCount++; var p = document.createElement('span'); p.className = 'a4-pill'; p.textContent = '권장: ' + t; pvFood.appendChild(p); });
+    });
+    (state.foodAvoid || []).forEach(function (t) { foodCount++; var p = document.createElement('span'); p.className = 'a4-pill warn'; p.textContent = '줄이기: ' + t; pvFood.appendChild(p); });
+    document.getElementById('cntFood').textContent = foodCount + '개 선택';
+
+    var woAll = [];
+    WORKOUT_KEYS.forEach(function (wk) { if (Array.isArray(state[wk])) woAll = woAll.concat(state[wk]); });
+    document.getElementById('cntWorkout').textContent = (woAll.length + (state.stretch || []).length) + '개 선택';
+    document.getElementById('pvWoTitle').textContent = '02. 혼자 온 날 따라 하는 루틴 · ' + (state.setScheme || '3세트 × 12회');
+    var splitWrap = document.getElementById('pvSplitList'); splitWrap.innerHTML = '';
+    var splits = buildSplitDays(state);
+    if (!splits.length) {
+      var emSp = document.createElement('span'); emSp.className = 'a4-text'; emSp.style.color = '#8b806f'; emSp.textContent = '선택한 근력운동이 없습니다.';
+      splitWrap.appendChild(emSp);
+    } else {
+      splits.forEach(function (sp) {
+        var box = document.createElement('div'); box.className = 'a4-cardio-item';
+        var st = document.createElement('strong'); st.textContent = sp.title;
+        var tx = document.createElement('span'); tx.textContent = sp.items.join(' · ');
+        box.appendChild(st); box.appendChild(tx); splitWrap.appendChild(box);
+      });
+    }
+    appendPills(document.getElementById('pvStretchPills'), state.stretch);
+
+    var pvPhotoSec = document.getElementById('pvPhotoSec');
+    var pvPhotoImg = document.getElementById('pvPhotoImg');
+    if (state.photo) {
+      pvPhotoSec.style.display = 'block'; pvPhotoImg.src = state.photo;
+    } else {
+      pvPhotoSec.style.display = 'none'; pvPhotoImg.removeAttribute('src');
+    }
+
+    var pvCardio = document.getElementById('pvCardioList'); pvCardio.innerHTML = '';
+    var anyOn = false;
+    CARDIO_DEFS.forEach(function (def) {
+      var c = state.cardio && state.cardio[def.id];
+      if (c && c.on) {
+        anyOn = true;
+        var box = document.createElement('div'); box.className = 'a4-cardio-item';
+        var st = document.createElement('strong'); st.textContent = def.name + ' · ' + (c.time || '');
+        var sp = document.createElement('span'); sp.textContent = (c.intensity || '') + '  |  ' + (c.timing || '');
+        box.appendChild(st); box.appendChild(sp); pvCardio.appendChild(box);
+      }
+    });
+    if (!anyOn) {
+      var empty = document.createElement('span'); empty.className = 'a4-text'; empty.style.color = '#8b806f'; empty.textContent = '선택한 유산소 기구가 없습니다.';
+      pvCardio.appendChild(empty);
+    }
+
+    var tipObj = OPTIONS.tip.find(function (t) { return t.id === state.tip; }) || OPTIONS.tip[0];
+    document.getElementById('pvTipTitle').textContent = tipObj.title;
+    document.getElementById('pvTipBody').textContent = tipObj.body;
+
+    // Kakao summary text (natural, non-AI)
+    var diffSummary = [];
+    if (dM) diffSummary.push('골격근 ' + dM);
+    if (dF) diffSummary.push('체지방률 ' + dF);
+    if (dW) diffSummary.push('체중 ' + dW);
+    var kText = name + ' 회원님, ' + monthLabel + ' 리포트 정리해 드렸어요!' +
+      (diffSummary.length ? ' 지난달보다 ' + diffSummary.join(', ') + ' 변화 있었어요.' : '') +
+      ' 다음 달 목표랑 식단·유산소 가이드도 담아 뒀으니 수업 때 편하게 봐 주세요 :)';
+    document.getElementById('kakaoText').textContent = kText;
+  }
+
+  var selectedCoachFilter = '전체';
+
+  function renderCoachFilterChips() {
+    var wrap = document.getElementById('coachFilterChips');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    var filters = ['전체'].concat(OPTIONS.coach);
+    filters.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip gold' + (selectedCoachFilter === c ? ' active' : '');
+      b.textContent = c;
+      b.addEventListener('click', function () {
+        selectedCoachFilter = c;
+        renderMembersList();
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  function renderMembersList() {
+    renderCoachFilterChips();
+    var listEl = document.getElementById('memberList'); listEl.innerHTML = '';
+    var allMembers = getAllMembers();
+    var members = selectedCoachFilter === '전체'
+      ? allMembers
+      : allMembers.filter(function (m) { return m.coach === selectedCoachFilter; });
+    if (!members.length) {
+      var em = document.createElement('div'); em.className = 'member-empty';
+      em.textContent = selectedCoachFilter === '전체'
+        ? '아직 저장된 회원 기록이 없어요. ① 체크하기에서 오른쪽 위 "이 달 저장"을 눌러 보세요!'
+        : selectedCoachFilter + ' 담당으로 저장된 회원 기록이 아직 없어요.';
+      listEl.appendChild(em); return;
+    }
+    members.forEach(function (m) {
+      var card = document.createElement('div'); card.className = 'member-card';
+      var top = document.createElement('div'); top.className = 'member-card-top';
+      var left = document.createElement('div');
+      var h = document.createElement('h3'); h.className = 'member-card-name'; h.textContent = m.name + ' 회원님';
+      var yms = Object.keys(m.records).sort();
+      var latestYm = yms[yms.length - 1];
+      var latest = m.records[latestYm];
+      var meta = document.createElement('p'); meta.className = 'member-card-meta';
+      meta.textContent = (m.coach || '') + ' · 저장 ' + yms.length + '개월 · 최근(' + latestYm + ') ' +
+        (latest.muscle ? '근육 ' + latest.muscle + 'kg ' : '') + (latest.fat ? '체지방 ' + latest.fat + '%' : '');
+      left.appendChild(h); left.appendChild(meta); top.appendChild(left); card.appendChild(top);
+
+      if (yms.length >= 2) {
+        var firstRec = m.records[yms[0]];
+        var mtbl = document.createElement('table'); mtbl.className = 'mem-tbl';
+        mtbl.innerHTML = '<thead><tr><th>월</th><th>출석</th><th>체중</th><th>근육</th><th>체지방</th><th>첫달 대비</th></tr></thead>';
+        var mtb = document.createElement('tbody');
+        yms.forEach(function (ym, idx) {
+          var r = m.records[ym];
+          var rw = parseNum(r.weight), rm = parseNum(r.muscle), rf = parseNum(r.fat);
+          var df = idx === 0 ? '기준' : (
+            (rm !== null && parseNum(firstRec.muscle) !== null ? '근' + fmtDiff(rm, parseNum(firstRec.muscle), '') : '') +
+            (rf !== null && parseNum(firstRec.fat) !== null ? ' 지' + fmtDiff(rf, parseNum(firstRec.fat), '%') : '')
+          ).trim() || '-';
+          var tr = document.createElement('tr');
+          tr.innerHTML = '<td>' + shortYmLabel(ym) + '</td><td>' + (r.att || 0) + '회</td><td>' +
+            (rw !== null ? rw.toFixed(1) : '-') + '</td><td>' +
+            (rm !== null ? rm.toFixed(1) : '-') + '</td><td>' +
+            (rf !== null ? rf.toFixed(1) + '%' : '-') + '</td><td>' + df + '</td>';
+          mtb.appendChild(tr);
+        });
+        mtbl.appendChild(mtb);
+        card.appendChild(mtbl);
+      }
+
+      var mRow = document.createElement('div'); mRow.className = 'member-months';
+      yms.forEach(function (ym) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'm-btn';
+        b.textContent = formatYmLabel(ym) + ' 불러오기';
+        b.addEventListener('click', function () {
+          state = cloneVal(m.records[ym]);
+          state.memberName = m.name; state.reportYm = ym;
+          renderAllInputs(); renderPreview(); setMode('editor');
+          showToast(m.name + ' · ' + formatYmLabel(ym) + ' 불러왔어요!');
+        });
+        mRow.appendChild(b);
+      });
+      card.appendChild(mRow);
+
+      var act = document.createElement('div'); act.className = 'member-actions';
+      var nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'm-btn next';
+      var parts = latestYm.split('-');
+      var ny = parseInt(parts[0], 10), nm = parseInt(parts[1], 10) + 1;
+      if (nm > 12) { nm = 1; ny++; }
+      var nextYm = ny + '-' + (nm < 10 ? '0' + nm : '' + nm);
+      nextBtn.textContent = formatYmLabel(nextYm) + ' 새로 작성 (자동 비교)';
+      nextBtn.addEventListener('click', function () {
+        state = cloneVal(latest);
+        state.memberName = m.name; state.reportYm = nextYm;
+        state.weight = ''; state.muscle = ''; state.fat = '';
+        renderAllInputs(); renderPreview(); setMode('editor');
+        showToast(formatYmLabel(nextYm) + ' 숫자만 입력하면 자동 비교됩니다!');
+      });
+      var delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'm-btn del';
+      delBtn.textContent = '삭제';
+      delBtn.addEventListener('click', function () {
+        pendingDelete = m.name; renderMembersList();
+      });
+      act.appendChild(nextBtn); act.appendChild(delBtn); card.appendChild(act);
+
+      if (pendingDelete === m.name) {
+        var cf = document.createElement('div'); cf.className = 'confirm-inline';
+        var tx = document.createElement('span'); tx.textContent = m.name + ' 회원님의 모든 월 기록을 지울까요?';
+        var btns = document.createElement('div'); btns.style.cssText = 'display:flex;gap:5px;';
+        var yBtn = document.createElement('button'); yBtn.type = 'button'; yBtn.className = 'm-btn del'; yBtn.textContent = '확인';
+        yBtn.addEventListener('click', function () {
+          localStorage.removeItem(MEMBER_PREFIX + memberIdFromName(m.name));
+          pendingDelete = null; renderMembersList(); showToast('삭제했어요.');
+        });
+        var nBtn = document.createElement('button'); nBtn.type = 'button'; nBtn.className = 'm-btn'; nBtn.textContent = '취소';
+        nBtn.addEventListener('click', function () { pendingDelete = null; renderMembersList(); });
+        btns.appendChild(nBtn); btns.appendChild(yBtn); cf.appendChild(tx); cf.appendChild(btns); card.appendChild(cf);
+      }
+
+      listEl.appendChild(card);
+    });
+  }
+
+  // Tabs
+  var mode = 'editor';
+  var tabEditor = document.getElementById('tabEditor');
+  var tabPreview = document.getElementById('tabPreview');
+  var tabMembers = document.getElementById('tabMembers');
+  var btnToggle = document.getElementById('btnToggle');
+
+  function setMode(next) {
+    mode = next;
+    document.body.className = 'mode-' + next;
+    tabEditor.classList.toggle('active', next === 'editor');
+    tabPreview.classList.toggle('active', next === 'preview');
+    tabMembers.classList.toggle('active', next === 'members');
+    btnToggle.textContent = next === 'preview' ? '다시 체크하기' : '3장 미리보기';
+    if (next === 'members') renderMembersList();
+    if (next === 'preview') renderPreview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  tabEditor.addEventListener('click', function () { setMode('editor'); });
+  tabPreview.addEventListener('click', function () { setMode('preview'); });
+  tabMembers.addEventListener('click', function () { setMode('members'); });
+  btnToggle.addEventListener('click', function () { setMode(mode === 'preview' ? 'editor' : 'preview'); });
+
+  document.getElementById('btnSaveMember').addEventListener('click', function () {
+    if (saveMemberRecord(state)) {
+      renderPreview();
+      showToast(state.memberName + ' · ' + formatYmLabel(state.reportYm) + ' 저장 완료!');
+    }
+  });
+
+  document.getElementById('btnNewMember').addEventListener('click', function () {
+    state = blankDraft('', '2027-01', state.coach || '황민우 대표');
+    renderAllInputs(); renderPreview(); setMode('editor');
+    showToast('새 회원 성함과 인바디를 입력해 주세요!');
+  });
+
+  document.getElementById('btnPrint').addEventListener('click', function () {
+    setMode('preview'); setTimeout(function () { window.print(); }, 200);
+  });
+
+  /* === Native High-Res A4 PNG Generator (1240x1754, zero external deps) === */
+  var bgImgCache = null;
+  var bgImgLoading = false;
+  function preloadBgImage() {
+    if (bgImgCache || bgImgLoading) return;
+    bgImgLoading = true;
+    var img = new Image();
+    img.onload = function () { bgImgCache = img; bgImgLoading = false; };
+    img.onerror = function () { bgImgLoading = false; };
+    img.src = 'bg.jpg';
+  }
+  preloadBgImage();
+
+  var photoImgCache = null;
+  var photoImgCacheSrc = '';
+  function preloadPhotoImage(src) {
+    if (!src) { photoImgCache = null; photoImgCacheSrc = ''; return; }
+    if (src === photoImgCacheSrc && photoImgCache) return;
+    photoImgCacheSrc = src;
+    var img = new Image();
+    img.onload = function () {
+      if (photoImgCacheSrc === src) photoImgCache = img;
+    };
+    img.onerror = function () {
+      if (photoImgCacheSrc === src) photoImgCache = null;
+    };
+    img.src = src;
+  }
+
+  var lastPngBlobUrl = null;
+  function dataUrlToBlobUrl(dataUrl) {
+    try {
+      var parts = dataUrl.split(',');
+      var mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/png';
+      var bin = atob(parts[1]);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var blob = new Blob([arr], { type: mime });
+      if (lastPngBlobUrl) { try { URL.revokeObjectURL(lastPngBlobUrl); } catch (e) {} }
+      lastPngBlobUrl = URL.createObjectURL(blob);
+      return lastPngBlobUrl;
+    } catch (e) {
+      return dataUrl;
+    }
+  }
+
+  function showPngModal(pageNum, fileName, dataUrl) {
+    var modal = document.getElementById('pngModal');
+    if (!modal) return;
+    document.getElementById('pngModalTitle').textContent = pageNum + '페이지 이미지 준비 완료';
+    document.getElementById('pngModalImg').src = dataUrl;
+    var dl = document.getElementById('pngModalDl');
+    dl.download = fileName;
+    dl.href = dataUrlToBlobUrl(dataUrl);
+    modal.classList.add('open');
+  }
+
+  function drawLuxuryBgVector(ctx, W, H) {
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#faf7f0');
+    g.addColorStop(0.5, '#f5f0e5');
+    g.addColorStop(1, '#efe7d6');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(182, 152, 102, 0.45)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(36, 36, W - 72, H - 72);
+    ctx.strokeStyle = 'rgba(182, 152, 102, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(50, 50, W - 100, H - 100);
+  }
+
+  function triggerDownloadSync(fileName, dataUrl) {
+    // Kept as no-op because opening the preview modal with a direct <a download> button
+    // and long-pressable <img> is 100% reliable on iOS WKWebView.
+  }
+
+  function loadBgImage(cb) {
+    if (bgImgCache) { cb(bgImgCache); return; }
+    preloadBgImage();
+    cb(null);
+  }
+
+  function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+  }
+
+  function wrapText(ctx, text, x, y, maxW, lineH, maxLines) {
+    var words = String(text || '').split(' ');
+    var line = ''; var lines = 0;
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, y); y += lineH; lines++;
+        if (maxLines && lines >= maxLines) return y;
+        line = words[i];
+      } else { line = test; }
+    }
+    if (line) { ctx.fillText(line, x, y); y += lineH; }
+    return y;
+  }
+
+  function drawPills(ctx, items, x, y, maxW, bg, fg, maxRows) {
+    ctx.font = '600 22px Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    var cx = x, cy = y, row = 1, h = 38, padX = 18, gapX = 10, gapY = 10;
+    if (!items || !items.length) {
+      ctx.fillStyle = '#8b806f'; ctx.fillText('선택 항목 없음', x, y + 26); return y + h;
+    }
+    for (var i = 0; i < items.length; i++) {
+      var label = String(items[i]);
+      var w = ctx.measureText(label).width + padX * 2;
+      if (cx + w > x + maxW && cx > x) {
+        cx = x; cy += h + gapY; row++;
+        if (maxRows && row > maxRows) {
+          ctx.fillStyle = '#7c6031'; ctx.fillText('외 ' + (items.length - i) + '개', cx, cy + 26);
+          return cy + h;
+        }
+      }
+      roundRect(ctx, cx, cy, w, h, 19, bg, null);
+      ctx.fillStyle = fg; ctx.fillText(label, cx + padX, cy + 26);
+      cx += w + gapX;
+    }
+    return cy + h;
+  }
+
+  function exportPagePng(pageNum) {
+    try {
+      _exportPagePngInner(pageNum, true);
+    } catch (err) {
+      try {
+        _exportPagePngInner(pageNum, false);
+      } catch (err2) {
+        showToast('이미지 생성 오류: ' + (err2 && err2.message ? err2.message : '다시 시도해 주세요.'));
+      }
+    }
+  }
+
+  function _exportPagePngInner(pageNum, useBgImg) {
+    loadBgImage(function (loadedBg) {
+      var bgImg = useBgImg ? loadedBg : null;
+      var W = 1240, H = 1754;
+      var canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext('2d');
+      drawLuxuryBgVector(ctx, W, H);
+      if (bgImg) {
+        try {
+          var scale = Math.max(W / bgImg.width, H / bgImg.height);
+          var dw = bgImg.width * scale, dh = bgImg.height * scale;
+          ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        } catch (e) {}
+      }
+
+      var FONT = 'Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+      var SERIF = 'Hahmlet, Pretendard, serif';
+      var pad = 92, innerW = W - pad * 2;
+      var name = (state.memberName || '회원').trim();
+      var ym = state.reportYm || '2027-01';
+      var monthLabel = formatYmLabel(ym);
+      var coach = state.coach || '황민우 대표';
+
+      // Header
+      ctx.fillStyle = '#1f1c17'; ctx.font = '700 44px ' + SERIF;
+      ctx.fillText(pageNum === 1 ? 'PREMIUM ON FIT' : (pageNum === 2 ? 'CUSTOM PRESCRIPTION' : 'NEXT MONTH ROADMAP'), pad, 148);
+      ctx.fillStyle = '#856838'; ctx.font = '600 22px ' + FONT;
+      ctx.fillText(pageNum === 1 ? '월간 1:1 멤버십 케어 북클릿 · 개포점' : (pageNum === 2 ? '식단 · 근력운동 · 스트레칭 · 유산소 처방전' : '4주 홈케어 체크리스트 & 코치 메모'), pad, 182);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#1f1c17'; ctx.font = '700 27px ' + FONT;
+      ctx.fillText(name + ' 회원님', W - pad, 148);
+      ctx.fillStyle = '#5c5448'; ctx.font = '500 21px ' + FONT;
+      ctx.fillText(pageNum === 3 ? coach : (monthLabel + '호 · ' + coach), W - pad, 180);
+      ctx.textAlign = 'left';
+
+      ctx.strokeStyle = '#c9b998'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(pad, 204); ctx.lineTo(W - pad, 204); ctx.stroke();
+
+      var y = 234;
+
+      if (pageNum === 1) {
+        var cmp = getComparison();
+        var curW = parseNum(state.weight), curM = parseNum(state.muscle), curF = parseNum(state.fat);
+        var baseRec = cmp.base || cmp.prev;
+        var baseLbl = cmp.baseYm ? (cmp.baseYm === cmp.prevYm ? '지난달' : shortYmLabel(cmp.baseYm)) : '';
+        var pW = baseRec ? parseNum(baseRec.weight) : null;
+        var pM = baseRec ? parseNum(baseRec.muscle) : null;
+        var pF = baseRec ? parseNum(baseRec.fat) : null;
+        var dW = fmtDiff(curW, pW, 'kg'), dM = fmtDiff(curM, pM, 'kg'), dF = fmtDiff(curF, pF, '%');
+        var curFM = (curW !== null && curF !== null) ? curW * curF / 100 : null;
+        var prevFM = (pW !== null && pF !== null) ? pW * pF / 100 : null;
+
+        // Badges
+        var badges = [];
+        if (pM !== null && curM !== null && curM > pM) badges.push('✓ 골격근량 상승 (' + dM + ')');
+        if (pF !== null && curF !== null && curF < pF) badges.push('✓ 체지방률 감소 (' + dF + ')');
+        if (prevFM !== null && curFM !== null && curFM < prevFM) badges.push('✓ 체지방량 ' + fmtDiff(curFM, prevFM, 'kg'));
+        if ((state.attGoal || 0) > 0 && (state.att || 0) / state.attGoal >= 0.9) badges.push('✓ 출석률 90%+ 달성');
+        if (badges.length) {
+          y = drawPills(ctx, badges, pad, y, innerW, '#e6f2ec', '#2c6a4a', 2) + 20;
+        }
+
+        // 4 Stat boxes
+        var gap = 16, bw = (innerW - gap * 3) / 4, bh = 132;
+        var stats = [
+          ['이번 달 출석', (state.att || 0) + '회', '목표 ' + (state.attGoal || 0) + '회'],
+          ['골격근량', curM !== null ? curM.toFixed(1) + 'kg' : '-', dM ? (baseLbl + ' ' + dM) : '기준 기록'],
+          ['체지방률', curF !== null ? curF.toFixed(1) + '%' : '-', dF ? (baseLbl + ' ' + dF) : '기준 기록'],
+          ['체중', curW !== null ? curW.toFixed(1) + 'kg' : '-', dW ? (baseLbl + ' ' + dW) : '기준 기록']
+        ];
+        stats.forEach(function (st, idx) {
+          var sx = pad + idx * (bw + gap);
+          roundRect(ctx, sx, y, bw, bh, 14, 'rgba(255,255,255,0.86)', '#dfd3bd');
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#746958'; ctx.font = '600 20px ' + FONT; ctx.fillText(st[0], sx + bw / 2, y + 38);
+          ctx.fillStyle = '#1f1c17'; ctx.font = '800 32px ' + FONT; ctx.fillText(st[1], sx + bw / 2, y + 80);
+          ctx.fillStyle = '#856838'; ctx.font = '700 19px ' + FONT; ctx.fillText(st[2], sx + bw / 2, y + 112);
+        });
+        ctx.textAlign = 'left'; y += bh + 26;
+
+        // Trend chart card
+        roundRect(ctx, pad, y, innerW, 250, 16, 'rgba(255,255,255,0.82)', '#e1d6c2');
+        ctx.fillStyle = '#7c6031'; ctx.font = '800 24px ' + FONT;
+        ctx.fillText('01. 월별 변화 추이 (체지방률 ↓ · 골격근량 ↑)', pad + 26, y + 42);
+        var valid = cmp.series.filter(function (s) { return s.m !== null || s.f !== null; });
+        if (valid.length >= 2) {
+          var gx = pad + 76, gy = y + 76, gw = innerW - 152, gh = 92;
+          function drawSeries(key, color, offsetLabel, unit) {
+            var pts = [];
+            valid.forEach(function (d, i) { if (d[key] !== null) pts.push({ i: i, val: d[key] }); });
+            if (pts.length < 2) return;
+            var vals = pts.map(function (p) { return p.val; });
+            var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), rng = mx - mn || 1;
+            var coords = pts.map(function (p) {
+              return { x: gx + (p.i / (valid.length - 1)) * gw, y: gy + gh - ((p.val - mn) / rng) * gh, val: p.val };
+            });
+            ctx.strokeStyle = color; ctx.lineWidth = 5;
+            ctx.beginPath(); coords.forEach(function (c, i) { if (i === 0) ctx.moveTo(c.x, c.y); else ctx.lineTo(c.x, c.y); }); ctx.stroke();
+            ctx.textAlign = 'center';
+            coords.forEach(function (c) {
+              ctx.fillStyle = color; ctx.beginPath(); ctx.arc(c.x, c.y, 8, 0, Math.PI * 2); ctx.fill();
+              ctx.font = '700 20px ' + FONT; ctx.fillText(c.val.toFixed(1) + unit, c.x, c.y + offsetLabel);
+            });
+          }
+          drawSeries('m', '#2c6a4a', -14, 'kg');
+          drawSeries('f', '#a35d3b', 24, '%');
+          ctx.fillStyle = '#6e6250'; ctx.font = '600 18px ' + FONT; ctx.textAlign = 'center';
+          valid.forEach(function (d, i) { ctx.fillText(shortYmLabel(d.ym), gx + (i / (valid.length - 1)) * gw, gy + gh + 44); });
+          ctx.textAlign = 'left';
+          ctx.font = '700 17px ' + FONT;
+          ctx.fillStyle = '#2c6a4a'; ctx.fillText('● 골격근량(kg)', pad + 26, y + 236);
+          ctx.fillStyle = '#a35d3b'; ctx.fillText('● 체지방률(%)', pad + 195, y + 236);
+          ctx.textAlign = 'right'; ctx.fillStyle = '#7c6031';
+          ctx.fillText('전체 ' + valid.length + '개월 누적 비교', W - pad - 26, y + 236);
+          ctx.textAlign = 'left';
+        } else {
+          ctx.fillStyle = '#7d715e'; ctx.font = '500 22px ' + FONT;
+          ctx.fillText('2개월 이상 기록을 저장하면 변화 그래프가 자동으로 그려집니다.', pad + 26, y + 135);
+        }
+        y += 276;
+
+        // 02 Progress
+        var pEnd = Math.max(150, 90 + Math.ceil(((state.progress || []).length || 1) / 3) * 48);
+        roundRect(ctx, pad, y, innerW, pEnd, 16, 'rgba(255,255,255,0.82)', '#e1d6c2');
+        ctx.fillStyle = '#7c6031'; ctx.font = '800 24px ' + FONT; ctx.fillText('02. 움직임 · 컨디션 변화', pad + 26, y + 42);
+        drawPills(ctx, state.progress, pad + 26, y + 60, innerW - 52, '#efe7d9', '#363026', 4);
+        y += pEnd + 22;
+
+        // 03 Comment
+        var commentText = (Array.isArray(state.praise) && state.praise.length) ? state.praise.join(' ') : '이번 달에도 꾸준히 운동하느라 고생 많으셨어요.';
+        roundRect(ctx, pad, y, innerW, 175, 16, 'rgba(255,255,255,0.82)', '#e1d6c2');
+        ctx.fillStyle = '#7c6031'; ctx.font = '800 24px ' + FONT; ctx.fillText('03. 담당 코치 총평', pad + 26, y + 42);
+        ctx.fillStyle = '#2c2720'; ctx.font = '500 23px ' + FONT;
+        wrapText(ctx, commentText, pad + 26, y + 82, innerW - 52, 34, 3);
+        y += 197;
+
+        // 04 Goals
+        roundRect(ctx, pad, y, innerW, 130, 16, 'rgba(255,255,255,0.82)', '#e1d6c2');
+        ctx.fillStyle = '#7c6031'; ctx.font = '800 24px ' + FONT; ctx.fillText('04. 다음 달 집중 목표', pad + 26, y + 42);
+        drawPills(ctx, state.goals, pad + 26, y + 60, innerW - 52, '#efe7d9', '#363026', 2);
+        y += 152;
+
+        // 05 Tip
+        var tipObj = OPTIONS.tip.find(function (t) { return t.id === state.tip; }) || OPTIONS.tip[0];
+        roundRect(ctx, pad, y, innerW, 165, 16, 'rgba(255,255,255,0.82)', '#e1d6c2');
+        ctx.fillStyle = '#7c6031'; ctx.font = '800 24px ' + FONT; ctx.fillText(tipObj.title, pad + 26, y + 42);
+        ctx.fillStyle = '#2c2720'; ctx.font = '500 22px ' + FONT;
+        wrapText(ctx, tipObj.body, pad + 26, y + 82, innerW - 52, 32, 3);
+
+      } else if (pageNum === 2) {
+        var foodGood = [];
+        ['foodProtein','foodCarb','foodFat'].forEach(function (fk) { (state[fk] || []).forEach(function (t) { foodGood.push('권장: ' + t); }); });
+        var foodBad = (state.foodAvoid || []).map(function (t) { return '줄이기: ' + t; });
+
+        roundRect(ctx, pad, y, innerW, 330, 16, 'rgba(255,255,255,0.82)', '#e1d6c2');
+        ctx.fillStyle = '#7c6031'; ctx.font = '800 24px ' + FONT; ctx.fillText('01. 권장 식단 · 영양 가이드', pad + 26, y + 42);
+        var fy = drawPills(ctx, foodGood, pad + 26, y + 60, innerW - 52, '#efe7d9', '#363026', 4);
+        drawPills(ctx, foodBad, pad + 26, Math.min(fy + 10, y + 232), innerW - 52, '#f5e6e1', '#7a3c2c', 2);
+        ctx.fillStyle = '#5e5343'; ctx.font = '500 20px ' + FONT;
+        ctx.fillText('· 운동 후 1시간 이내 단백질 20~30g + 하루 수분 1.5~2L 나눠 마시기', pad + 26, y + 308);
+        y += 356;
+
+        var splits = buildSplitDays(state);
+        roundRect(ctx, pad, y, innerW, 380, 16, 'rgba(255,255,255,0.82)', '#e1d6c2');
+        ctx.fillStyle = '#7c6031'; ctx.font = '800 23px ' + FONT; ctx.fillText('02. 혼자 온 날 루틴 · ' + (state.setScheme || '3세트 × 12회'), pad + 26, y + 42);
+        var sy = y + 66;
+        if (!splits.length) {
+          ctx.fillStyle = '#8b806f'; ctx.font = '500 22px ' + FONT; ctx.fillText('선택한 근력운동이 없습니다.', pad + 26, y + 110);
+        } else {
+          splits.forEach(function (sp) {
+            roundRect(ctx, pad + 26, sy, innerW - 52, 92, 12, 'rgba(242,235,224,0.72)', '#dfd3bd');
+            ctx.fillStyle = '#1f1c17'; ctx.font = '800 22px ' + FONT; ctx.fillText(sp.title, pad + 44, sy + 32);
+            ctx.fillStyle = '#4e4538'; ctx.font = '500 19px ' + FONT;
+            wrapText(ctx, sp.items.join(' · '), pad + 44, sy + 62, innerW - 88, 25, 2);
+            sy += 102;
+          });
+        }
+        y += 406;
+
+        roundRect(ctx, pad, y, innerW, 200, 16, 'rgba(255,255,255,0.82)', '#e1d6c2');
+        ctx.fillStyle = '#7c6031'; ctx.font = '800 24px ' + FONT; ctx.fillText('03. 추천 스트레칭 · 가동성 케어', pad + 26, y + 42);
+        drawPills(ctx, state.stretch, pad + 26, y + 62, innerW - 52, '#efe7d9', '#363026', 3);
+        y += 226;
+
+        roundRect(ctx, pad, y, innerW, 355, 16, 'rgba(255,255,255,0.82)', '#e1d6c2');
+        ctx.fillStyle = '#7c6031'; ctx.font = '800 24px ' + FONT; ctx.fillText('04. 기구별 맞춤 유산소 처방', pad + 26, y + 42);
+        var cy = y + 66;
+        var anyOn = false;
+        CARDIO_DEFS.forEach(function (def) {
+          var c = state.cardio && state.cardio[def.id];
+          if (c && c.on) {
+            anyOn = true;
+            roundRect(ctx, pad + 26, cy, innerW - 52, 82, 12, 'rgba(242,235,224,0.75)', '#dfd3bd');
+            ctx.fillStyle = '#1f1c17'; ctx.font = '800 23px ' + FONT;
+            ctx.fillText(def.name + ' · ' + (c.time || ''), pad + 44, cy + 33);
+            ctx.fillStyle = '#4e4538'; ctx.font = '500 20px ' + FONT;
+            ctx.fillText((c.intensity || '') + '  |  ' + (c.timing || ''), pad + 44, cy + 64);
+            cy += 94;
+          }
+        });
+        if (!anyOn) {
+          ctx.fillStyle = '#8b806f'; ctx.font = '500 22px ' + FONT; ctx.fillText('선택한 유산소 기구가 없습니다.', pad + 26, y + 110);
+        }
+
+      } else {
+        // Page 3
+        roundRect(ctx, pad, y, innerW, 470, 16, 'rgba(255,255,255,0.82)', '#e1d6c2');
+        ctx.fillStyle = '#7c6031'; ctx.font = '800 26px ' + FONT; ctx.fillText('01. 4주 셀프 체크리스트 (직접 체크해 보세요)', pad + 26, y + 48);
+        var tx = pad + 26, ty = y + 80, tw = innerW - 52;
+        var cols = [tw * 0.16, tw * 0.21, tw * 0.21, tw * 0.21, tw * 0.21];
+        var headers = ['주차', 'PT·개인 운동', '권장 유산소', '단백질·수분', '스트레칭 5분'];
+        var rows = [
+          ['1주차', '□  □  □', '□  □  □', '□  □  □  □  □', '□  □  □  □  □'],
+          ['2주차', '□  □  □', '□  □  □', '□  □  □  □  □', '□  □  □  □  □'],
+          ['3주차', '□  □  □', '□  □  □', '□  □  □  □  □', '□  □  □  □  □'],
+          ['4주차', '□  □  □', '□  □  □', '□  □  □  □  □', '□  □  □  □  □']
+        ];
+        var cx = tx;
+        ctx.textAlign = 'center';
+        headers.forEach(function (h, i) {
+          roundRect(ctx, cx, ty, cols[i] - 4, 62, 6, '#efe7d9', '#dfd3bd');
+          ctx.fillStyle = '#5b4c35'; ctx.font = '700 21px ' + FONT; ctx.fillText(h, cx + (cols[i] - 4) / 2, ty + 39);
+          cx += cols[i];
+        });
+        rows.forEach(function (r, ri) {
+          var ry = ty + 68 + ri * 72; cx = tx;
+          r.forEach(function (cell, ci) {
+            roundRect(ctx, cx, ry, cols[ci] - 4, 66, 6, 'rgba(255,255,255,0.75)', '#dfd3bd');
+            ctx.fillStyle = ci === 0 ? '#1f1c17' : '#554b3e';
+            ctx.font = (ci === 0 ? '800' : '600') + ' 21px ' + FONT;
+            ctx.fillText(cell, cx + (cols[ci] - 4) / 2, ry + 41);
+            cx += cols[ci];
+          });
+        });
+        ctx.textAlign = 'left';
+        y += 500;
+
+        function finalizeCanvas() {
+          ctx.strokeStyle = '#d5c8b0'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(pad, H - 96); ctx.lineTo(W - pad, H - 96); ctx.stroke();
+          ctx.fillStyle = '#6b6152'; ctx.font = '500 19px ' + FONT;
+          ctx.fillText('프리미엄 온핏 개포점 · 010-3354-9554 · 평일 07~23시 / 토 10~18시', pad, H - 60);
+          ctx.textAlign = 'right'; ctx.fillText('Page 3 / 3', W - pad, H - 60); ctx.textAlign = 'left';
+          var fileName = '온핏_' + name + '_' + ym + '_3페이지.jpg';
+          var dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          showPngModal(3, fileName, dataUrl);
+          triggerDownloadSync(fileName, dataUrl);
+          showToast('3페이지 이미지가 준비됐어요!');
+        }
+
+        function drawPage3Rest(hasPhoto) {
+          roundRect(ctx, pad, y, innerW, hasPhoto ? 245 : 380, 16, 'rgba(255,255,255,0.82)', '#e1d6c2');
+          ctx.fillStyle = '#7c6031'; ctx.font = '800 26px ' + FONT;
+          ctx.fillText((hasPhoto ? '03' : '02') + '. 다음 달 인바디 측정 & 피드백 메모', pad + 26, y + 48);
+          ctx.fillStyle = '#655947'; ctx.font = '500 22px ' + FONT;
+          ctx.fillText('· 다음 측정 예정일: ______________________   · 궁금한 점 / 통증 부위:', pad + 26, y + 94);
+          ctx.strokeStyle = '#d7cab4'; ctx.lineWidth = 2;
+          var lineCnt = hasPhoto ? 2 : 4;
+          for (var l = 0; l < lineCnt; l++) {
+            var ly = y + 148 + l * 54;
+            ctx.beginPath(); ctx.moveTo(pad + 26, ly); ctx.lineTo(W - pad - 26, ly); ctx.stroke();
+          }
+          y += hasPhoto ? 270 : 410;
+          roundRect(ctx, pad, y, innerW, 200, 16, 'rgba(255,255,255,0.82)', '#e1d6c2');
+          ctx.fillStyle = '#7c6031'; ctx.font = '800 26px ' + FONT;
+          ctx.fillText((hasPhoto ? '04' : '03') + '. 프리미엄 온핏 개포점의 약속', pad + 26, y + 46);
+          ctx.fillStyle = '#2c2720'; ctx.font = '500 22px ' + FONT;
+          wrapText(ctx, '저희는 회원님 한 분 한 분의 체형과 움직임 기록을 매달 누적 관리합니다. 반짝 빠지는 다이어트가 아니라 통증 없이 오래 유지되는 몸을 목표로, 다음 달에도 흔들림 없이 함께할게요.', pad + 26, y + 90, innerW - 52, 34, 4);
+          finalizeCanvas();
+        }
+
+        if (state.photo) {
+          preloadPhotoImage(state.photo);
+          var pImg = (photoImgCacheSrc === state.photo && photoImgCache && photoImgCache.complete && photoImgCache.naturalWidth > 0) ? photoImgCache : null;
+          if (pImg) {
+            roundRect(ctx, pad, y, innerW, 330, 16, 'rgba(255,255,255,0.82)', '#e1d6c2');
+            ctx.fillStyle = '#7c6031'; ctx.font = '800 25px ' + FONT; ctx.fillText('02. 이달의 눈바디 · 자세 기록', pad + 26, y + 44);
+            var boxW = innerW - 52, boxH = 250;
+            var r = Math.min(boxW / pImg.width, boxH / pImg.height);
+            var dw = pImg.width * r, dh = pImg.height * r;
+            ctx.drawImage(pImg, pad + 26 + (boxW - dw) / 2, y + 60 + (boxH - dh) / 2, dw, dh);
+            y += 352;
+            drawPage3Rest(true);
+            return;
+          }
+        }
+        drawPage3Rest(false);
+        return;
+      }
+
+      // Footer
+      ctx.strokeStyle = '#d5c8b0'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(pad, H - 96); ctx.lineTo(W - pad, H - 96); ctx.stroke();
+      ctx.fillStyle = '#6b6152'; ctx.font = '500 19px ' + FONT;
+      ctx.fillText(pageNum === 3 ? '프리미엄 온핏 개포점 · 010-3354-9554 · 평일 07~23시 / 토 10~18시' : '프리미엄 온핏 개포점 · 서울 강남구 선릉로 40 B1', pad, H - 60);
+      ctx.textAlign = 'right';
+      ctx.fillText('Page ' + pageNum + ' / 3', W - pad, H - 60);
+      ctx.textAlign = 'left';
+
+      var fileName = '온핏_' + name + '_' + ym + '_' + pageNum + '페이지.jpg';
+      var dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      showPngModal(pageNum, fileName, dataUrl);
+      triggerDownloadSync(fileName, dataUrl);
+      showToast(pageNum + '페이지 이미지가 준비됐어요!');
+    });
+  }
+
+  document.getElementById('btnPng1').addEventListener('click', function () { exportPagePng(1); });
+  document.getElementById('btnPng2').addEventListener('click', function () { exportPagePng(2); });
+  document.getElementById('btnPng3').addEventListener('click', function () { exportPagePng(3); });
+
+  // Category tabs
+  var catTabs = document.querySelectorAll('#woCatTabs .cat-tab');
+  catTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      catTabs.forEach(function (t) { t.classList.remove('active'); });
+      document.querySelectorAll('.cat-pane').forEach(function (p) { p.classList.remove('active'); });
+      tab.classList.add('active');
+      document.getElementById(tab.getAttribute('data-pane')).classList.add('active');
+    });
+  });
+
+  function finishExportPage3(ctx, W, H, pad, innerW, y, FONT, name, ym) {
+    roundRect(ctx, pad, y, innerW, 210, 16, 'rgba(255,255,255,0.82)', '#e1d6c2');
+    ctx.fillStyle = '#7c6031'; ctx.font = '800 26px ' + FONT; ctx.fillText(state.photo ? '04. 프리미엄 온핏 개포점의 약속' : '03. 프리미엄 온핏 개포점의 약속', pad + 26, y + 48);
+    ctx.fillStyle = '#2c2720'; ctx.font = '500 23px ' + FONT;
+    wrapText(ctx, '저희는 회원님 한 분 한 분의 체형과 움직임 기록을 매달 누적 관리합니다. 반짝 빠지는 다이어트가 아니라 통증 없이 오래 유지되는 몸을 목표로, 다음 달에도 흔들림 없이 함께할게요.', pad + 26, y + 96, innerW - 52, 36, 4);
+  }
+
+  function seasonalTipForYm(ym) {
+    if (!ym || ym.indexOf('-') === -1) return 'winter';
+    var m = parseInt(ym.split('-')[1], 10);
+    if (m >= 3 && m <= 5) return 'spring';
+    if (m >= 6 && m <= 8) return 'summer';
+    if (m >= 9 && m <= 11) return 'autumn';
+    return 'winter';
+  }
+
+  ['memberName','reportYm','weight','muscle','fat'].forEach(function (k) {
+    document.getElementById(k).addEventListener('input', function (e) {
+      state[k] = e.target.value;
+      if (k === 'reportYm') {
+        state.tip = seasonalTipForYm(state.reportYm);
+        renderChipGroup('chipsTip', OPTIONS.tip, 'tip', true, true);
+      }
+      renderPreview();
+    });
+    document.getElementById(k).addEventListener('change', function (e) {
+      state[k] = e.target.value;
+      if (k === 'reportYm') {
+        state.tip = seasonalTipForYm(state.reportYm);
+        renderChipGroup('chipsTip', OPTIONS.tip, 'tip', true, true);
+      }
+      renderPreview();
+    });
+  });
+
+  // Photo upload + client-side resize/compress for safe localStorage
+  document.getElementById('photoInput').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var maxDim = 720;
+        var ratio = Math.min(1, maxDim / Math.max(img.width, img.height));
+        var cw = Math.round(img.width * ratio), ch = Math.round(img.height * ratio);
+        var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+        c.getContext('2d').drawImage(img, 0, 0, cw, ch);
+        state.photo = c.toDataURL('image/jpeg', 0.78);
+        preloadPhotoImage(state.photo);
+        renderAllInputs(); renderPreview();
+        showToast('사진 첨부 완료! (저장 누르면 보관돼요)');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('btnRemovePhoto').addEventListener('click', function () {
+    state.photo = '';
+    preloadPhotoImage('');
+    document.getElementById('photoInput').value = '';
+    renderAllInputs(); renderPreview();
+    showToast('사진을 지웠어요.');
+  });
+
+  document.getElementById('attMinus').addEventListener('click', function () { var v = Math.max(0, (Number(state.att)||0)-1); state.att = v; document.getElementById('attVal').textContent = v+'회'; renderPreview(); });
+  document.getElementById('attPlus').addEventListener('click', function () { var v = Math.min(31, (Number(state.att)||0)+1); state.att = v; document.getElementById('attVal').textContent = v+'회'; renderPreview(); });
+  document.getElementById('attGoalMinus').addEventListener('click', function () { var v = Math.max(1, (Number(state.attGoal)||0)-1); state.attGoal = v; document.getElementById('attGoalVal').textContent = v+'회'; renderPreview(); });
+  document.getElementById('attGoalPlus').addEventListener('click', function () { var v = Math.min(31, (Number(state.attGoal)||0)+1); state.attGoal = v; document.getElementById('attGoalVal').textContent = v+'회'; renderPreview(); });
+
+  document.getElementById('pngModalClose').addEventListener('click', function () {
+    document.getElementById('pngModal').classList.remove('open');
+  });
+  document.getElementById('pngModal').addEventListener('click', function (e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+
+  // Init with seeded sample member (Dec 2026 + Jan 2027)
+  seedSampleIfNeeded();
+  var kim = getMember('김OO');
+  if (kim && kim.records && kim.records['2027-01']) state = cloneVal(kim.records['2027-01']);
+  preloadPhotoImage(state.photo || '');
+  renderAllInputs();
+  renderPreview();
+})();
+</script>
+<script>
+(function () {
+  var SALT = 'a2a738dc942695332666968a99d5768d';
+  var EXPECTED_HASH = '9b47ce6803715e4f68c3f676a9f77b7589b1a6b49e08adce9945f66596fbfc91';
+  var SESSION_KEY = 'onfit_care_staff_unlocked_v1';
+  var gate = document.getElementById('authGate');
+  var form = document.getElementById('authForm');
+  var input = document.getElementById('authInput');
+  var err = document.getElementById('authErr');
+  var lockBtn = document.getElementById('btnLockApp');
+
+  function unlock() {
+    document.body.classList.remove('auth-locked');
+    gate.classList.add('hidden');
+    err.textContent = '';
+    try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {}
+  }
+
+  function lock() {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    input.value = '';
+    err.textContent = '';
+    gate.classList.remove('hidden');
+    document.body.classList.add('auth-locked');
+    setTimeout(function () { input.focus(); }, 50);
+  }
+
+  async function sha256Hex(str) {
+    var data = new TextEncoder().encode(str);
+    var digest = await crypto.subtle.digest('SHA-256', data);
+    var bytes = new Uint8Array(digest);
+    var out = '';
+    for (var i = 0; i < bytes.length; i++) {
+      out += bytes[i].toString(16).padStart(2, '0');
+    }
+    return out;
+  }
+
+  try {
+    if (sessionStorage.getItem(SESSION_KEY) === '1') {
+      unlock();
+    }
+  } catch (e) {}
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var val = (input.value || '').trim();
+    if (!val) {
+      err.textContent = '비밀번호를 입력해 주세요.';
+      return;
+    }
+    try {
+      var hex = await sha256Hex(SALT + ':' + val);
+      if (hex === EXPECTED_HASH) {
+        unlock();
+      } else {
+        err.textContent = '비밀번호가 일치하지 않습니다.';
+        input.value = '';
+        input.focus();
+      }
+    } catch (ex) {
+      err.textContent = '브라우저 보안 기능 오류입니다. Safari나 Chrome에서 열어 주세요.';
+    }
+  });
+
+  if (lockBtn) {
+    lockBtn.addEventListener('click', lock);
+  }
+})();
+</script>
+</body>
+</html>
